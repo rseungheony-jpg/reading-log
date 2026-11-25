@@ -8,6 +8,16 @@
   padding-bottom: calc(56px + 16px + env(safe-area-inset-bottom));
 }
 
+/* 저장소 오류 안내 띠 */
+.alert {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid #f0c2c2;
+  border-radius: 8px;
+  background: #fdf0f0;
+  color: #8a1f1f;
+}
+
 @media (min-width: 768px) {
   .layout {
     display: flex;

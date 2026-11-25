@@ -1,0 +1,191 @@
+.heading {
+  margin: 0 0 4px;
+}
+
+.lead {
+  margin: 0 0 20px;
+  color: #6b6b6b;
+}
+
+/* 모바일: 미리보기가 위, 폼이 아래 */
+.body {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 20px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.required {
+  color: #2f6f4f;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #c8c8c8;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.input:focus {
+  outline: 2px solid #2f6f4f;
+  outline-offset: 1px;
+  border-color: #2f6f4f;
+}
+
+.input[aria-invalid='true'] {
+  border-color: #c0392b;
+}
+
+.short {
+  max-width: 160px;
+}
+
+.hint,
+.error {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.hint {
+  color: #6b6b6b;
+}
+
+.error {
+  color: #c0392b;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.previewLabel {
+  margin: 0;
+  color: #6b6b6b;
+  font-size: 0.875rem;
+}
+
+/* 버튼 */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary {
+  border: none;
+  background: #2f6f4f;
+  color: #ffffff;
+}
+
+.primary:disabled {
+  background: #c8c8c8;
+  color: #ffffff;
+  cursor: not-allowed;
+}
+
+.secondary {
+  border: 1px solid #c8c8c8;
+  background: #ffffff;
+  color: #1f1f1f;
+}
+
+/* 저장 완료 안내 */
+.done {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.doneInfo {
+  min-width: 0;
+}
+
+.doneMessage {
+  margin: 0 0 8px;
+  color: #2f6f4f;
+  font-weight: 700;
+}
+
+.doneTitle {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.doneMeta {
+  margin: 4px 0 0;
+  color: #6b6b6b;
+}
+
+@media (max-width: 479px) {
+  .done {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .done .actions {
+    justify-content: center;
+  }
+}
+
+/* PC: 폼 왼쪽, 미리보기 오른쪽 */
+@media (min-width: 768px) {
+  .body {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 40px;
+  }
+
+  .form {
+    flex: 1;
+    max-width: 480px;
+  }
+
+  .form .primary {
+    align-self: flex-start;
+  }
+
+  .preview {
+    position: sticky;
+    top: 24px;
+  }
+}

@@ -1,0 +1,31 @@
+.cover {
+  aspect-ratio: 2 / 3;
+  flex-shrink: 0;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #eeeeee;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+/* 기본 표지: 제목 글자가 들어간 색상 카드 */
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* %로 주면 표지가 아닌 바깥 영역 폭 기준이라 넓은 곳에서 깨진다 → 글자 크기 기준 */
+  padding: 0.8em;
+  overflow: hidden;
+  color: #ffffff;
+  text-align: center;
+}
+
+.placeholderTitle {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-weight: 700;
+  line-height: 1.3;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}

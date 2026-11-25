@@ -1,0 +1,90 @@
+/* 모바일(기본): 화면 아래 고정 탭바 */
+.nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  background: #ffffff;
+  border-top: 1px solid #e5e5e5;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.title {
+  display: none;
+}
+
+.list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  flex: 1;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  min-width: 44px;
+  color: #6b6b6b;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.active {
+  color: #2f6f4f;
+  font-weight: 700;
+}
+
+/* PC: 왼쪽 사이드바 */
+@media (min-width: 768px) {
+  .nav {
+    position: sticky;
+    top: 0;
+    bottom: auto;
+    width: 200px;
+    height: 100svh;
+    flex-shrink: 0;
+    border-top: none;
+    border-right: 1px solid #e5e5e5;
+    padding: 24px 12px;
+  }
+
+  .title {
+    display: block;
+    margin: 0 0 16px;
+    padding: 0 12px;
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .list {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .link {
+    justify-content: flex-start;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+
+  .link:hover {
+    background: #f3f3f3;
+  }
+
+  .active {
+    background: #e8f2ec;
+  }
+
+  .active:hover {
+    background: #e8f2ec;
+  }
+}

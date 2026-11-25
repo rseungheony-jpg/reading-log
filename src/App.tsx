@@ -1,8 +1,20 @@
+import { Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout'
+import HomePage from './pages/HomePage'
+import LibraryPage from './pages/LibraryPage'
+import StatsPage from './pages/StatsPage'
+import SettingsPage from './pages/SettingsPage'
+
 function App() {
   return (
-    <main>
-      <h1>독서 기록장</h1>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/library" element={<LibraryPage />} />
+        <Route path="/stats" element={<StatsPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+      </Route>
+    </Routes>
   )
 }
 

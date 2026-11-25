@@ -4,6 +4,15 @@
 /** 읽고 싶은 / 읽는 중 / 다 읽음 */
 export type ReadingStatus = 'want' | 'reading' | 'finished'
 
+/** 화면에 보여 줄 상태 이름 (순서: 읽고 싶은 → 읽는 중 → 다 읽음) */
+export const STATUS_LABELS: Record<ReadingStatus, string> = {
+  want: '읽고 싶은',
+  reading: '읽는 중',
+  finished: '다 읽음',
+}
+
+export const READING_STATUSES: ReadingStatus[] = ['want', 'reading', 'finished']
+
 export type Genre =
   | '소설'
   | '에세이'

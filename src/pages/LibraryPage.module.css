@@ -22,3 +22,96 @@
   font-weight: 600;
   text-decoration: none;
 }
+
+/* 상태 탭: 360px 폭에서도 네 개가 한 줄에 들어가게 좁게 둔다.
+   (그래도 넘치는 아주 좁은 화면에서는 탭 줄 안에서만 옆으로 밀어 볼 수 있다) */
+.tabs {
+  display: flex;
+  margin: 16px 0 20px;
+  overflow-x: auto;
+  border-bottom: 1px solid #e5e5e5;
+  scrollbar-width: none;
+}
+
+.tab {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 0 6px;
+  font-size: 0.9rem;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: #6b6b6b;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.activeTab {
+  border-bottom-color: #2f6f4f;
+  color: #2f6f4f;
+  font-weight: 700;
+}
+
+.count {
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+@media (min-width: 768px) {
+  .tabs {
+    gap: 4px;
+  }
+
+  .tab {
+    flex: 0 0 auto;
+    padding: 0 16px;
+    font-size: 1rem;
+  }
+}
+
+/* 책 카드 목록: 화면 폭에 맞춰 한 줄에 들어가는 개수가 바뀐다 (360px 폭이면 2개) */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 20px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 28px 20px;
+  }
+}
+
+.tabEmpty {
+  margin: 32px 0;
+  color: #6b6b6b;
+  text-align: center;
+}
+
+/* 책이 한 권도 없을 때 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 48px;
+  padding: 32px 16px;
+  border: 1px dashed #c8c8c8;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.emptyText {
+  margin: 0 0 8px;
+  color: #6b6b6b;
+}

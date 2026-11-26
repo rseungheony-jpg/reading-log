@@ -41,7 +41,7 @@ export interface Book {
   source: 'google' | 'manual' // 등록 방법
   googleBooksId?: string // Google Books 고유 ID (중복 확인용)
   status: ReadingStatus
-  rating?: number // 0.5 ~ 5.0, 0.5 단위
+  rating?: number // 1 ~ 5, 1점 단위 (정수)
   review?: string // 감상
   genre?: Genre
   tags: string[] // 자유 태그

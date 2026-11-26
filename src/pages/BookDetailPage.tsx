@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import BookCover from '../components/BookCover'
 import BookNotFound from '../components/BookNotFound'
 import ConfirmDialog from '../components/ConfirmDialog'
+import StarRating from '../components/StarRating'
 import StatusSelector from '../components/StatusSelector'
 import { useData } from '../store/dataContext'
 import type { ReadingStatus } from '../types'
@@ -29,8 +30,11 @@ interface PendingDates {
 
 const NOT_INCOMPLETE: Record<DateField, boolean> = { startedAt: false, finishedAt: false }
 
-// 책 상세 화면: 책 정보 보기 + 상태·날짜 바꾸기 + 수정·삭제
-// (별점·감상은 M7, 문장 수집은 M8에서 추가)
+/** 감상 최대 글자 수 (PRD US-04) */
+const REVIEW_MAX_LENGTH = 10_000
+
+// 책 상세 화면: 책 정보 보기 + 상태·날짜·별점·감상 + 수정·삭제
+// 상태와 관계없이 별점·감상을 언제든 쓸 수 있다 (문장 수집은 M8에서 추가)
 function BookDetailPage() {
   const { id } = useParams()
   const { data, updateBook, deleteBook } = useData()
@@ -51,6 +55,7 @@ function BookDetailPage() {
   ].filter(Boolean)
 
   const bookId = book.id
+  const review = book.review ?? ''
 
   // 화면에 보이는 날짜: 저장 못 한 입력값이 있으면 그것, 없으면 저장된 값
   const draft = pending?.bookId === bookId ? pending : null
@@ -174,6 +179,15 @@ function BookDetailPage() {
                 )}
               </dd>
             </div>
+            <div className={`${styles.row} ${styles.controlRow}`}>
+              <dt>별점</dt>
+              <dd>
+                <StarRating
+                  value={book.rating}
+                  onChange={(rating) => updateBook(bookId, { rating })}
+                />
+              </dd>
+            </div>
             <div className={styles.row}>
               <dt>장르</dt>
               <dd>{book.genre ?? '-'}</dd>
@@ -206,6 +220,26 @@ function BookDetailPage() {
           </div>
         </div>
       </div>
+
+      <section className={styles.section} aria-labelledby="review-heading">
+        <h2 id="review-heading" className={styles.sectionTitle}>
+          <label htmlFor="review">감상</label>
+        </h2>
+        <textarea
+          id="review"
+          className={styles.review}
+          value={review}
+          // 입력하는 대로 바로 저장한다. 다 지우면 감상 없음(undefined)으로 저장
+          onChange={(e) => updateBook(bookId, { review: e.target.value || undefined })}
+          maxLength={REVIEW_MAX_LENGTH}
+          rows={8}
+          placeholder="이 책을 읽고 느낀 점을 자유롭게 적어 보세요. 쓰는 대로 바로 저장돼요."
+          aria-describedby="review-count"
+        />
+        <p id="review-count" className={styles.count}>
+          {review.length.toLocaleString()} / {REVIEW_MAX_LENGTH.toLocaleString()}자
+        </p>
+      </section>
 
       <ConfirmDialog
         open={confirmOpen}

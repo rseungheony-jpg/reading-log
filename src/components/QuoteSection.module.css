@@ -1,0 +1,100 @@
+.section {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.count {
+  color: #6b6b6b;
+  font-weight: 400;
+}
+
+.addForm {
+  margin-bottom: 16px;
+}
+
+.empty {
+  margin: 0;
+  color: #6b6b6b;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 문장 하나: 모바일은 버튼이 아래, PC는 오른쪽 */
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+}
+
+.body {
+  min-width: 0;
+}
+
+.page {
+  margin: 0 0 4px;
+  color: #2f6f4f;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* 문장 본문: 줄바꿈을 그대로 보여 주고, 긴 단어도 칸 밖으로 넘치지 않게 */
+.text {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 3px solid #cfe3d7;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.memo {
+  margin: 8px 0 0;
+  color: #6b6b6b;
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  flex-shrink: 0;
+}
+
+.dialogQuote {
+  max-height: 8em;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .item {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+}

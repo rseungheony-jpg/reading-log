@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import BookCover from '../components/BookCover'
 import BookNotFound from '../components/BookNotFound'
 import ConfirmDialog from '../components/ConfirmDialog'
+import QuoteSection from '../components/QuoteSection'
 import StarRating from '../components/StarRating'
 import StatusSelector from '../components/StatusSelector'
 import { useData } from '../store/dataContext'
@@ -34,7 +35,7 @@ const NOT_INCOMPLETE: Record<DateField, boolean> = { startedAt: false, finishedA
 const REVIEW_MAX_LENGTH = 10_000
 
 // 책 상세 화면: 책 정보 보기 + 상태·날짜·별점·감상 + 수정·삭제
-// 상태와 관계없이 별점·감상을 언제든 쓸 수 있다 (문장 수집은 M8에서 추가)
+// 상태와 관계없이 별점·감상을 언제든 쓸 수 있다. 아래에 수집한 문장 영역(QuoteSection)이 이어진다
 function BookDetailPage() {
   const { id } = useParams()
   const { data, updateBook, deleteBook } = useData()
@@ -240,6 +241,9 @@ function BookDetailPage() {
           {review.length.toLocaleString()} / {REVIEW_MAX_LENGTH.toLocaleString()}자
         </p>
       </section>
+
+      {/* key: 다른 책으로 옮겨 가면 열려 있던 문장 입력 칸을 닫고 새로 시작한다 */}
+      <QuoteSection key={bookId} bookId={bookId} />
 
       <ConfirmDialog
         open={confirmOpen}

@@ -1,0 +1,115 @@
+/* 모바일: 미리보기가 위, 폼이 아래 */
+.body {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 20px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.required {
+  color: #2f6f4f;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #c8c8c8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: inherit;
+}
+
+.input:focus {
+  outline: 2px solid #2f6f4f;
+  outline-offset: 1px;
+  border-color: #2f6f4f;
+}
+
+.input[aria-invalid='true'] {
+  border-color: #c0392b;
+}
+
+.short {
+  max-width: 160px;
+}
+
+/* 시작일·완독일을 나란히 (360px에서도 두 칸이 들어간다) */
+.dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.hint,
+.error {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.hint {
+  color: #6b6b6b;
+}
+
+.error {
+  color: #c0392b;
+}
+
+.actions {
+  composes: row from './Button.module.css';
+}
+
+.primary {
+  composes: primary from './Button.module.css';
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.previewLabel {
+  margin: 0;
+  color: #6b6b6b;
+  font-size: 0.875rem;
+}
+
+/* PC: 폼 왼쪽, 미리보기 오른쪽 */
+@media (min-width: 768px) {
+  .body {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 40px;
+  }
+
+  .form {
+    flex: 1;
+    max-width: 480px;
+  }
+
+  .preview {
+    position: sticky;
+    top: 24px;
+  }
+}

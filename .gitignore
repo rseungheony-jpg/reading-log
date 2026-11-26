@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Playwright MCP 스크린샷·기록 파일
+.playwright-mcp/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -1,0 +1,59 @@
+/* 여러 화면이 함께 쓰는 버튼 모양. <button>과 <Link> 모두에 쓸 수 있다. */
+.primary,
+.secondary,
+.danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary {
+  border: none;
+  background: #2f6f4f;
+  color: #ffffff;
+}
+
+.primary:disabled {
+  background: #c8c8c8;
+  color: #ffffff;
+  cursor: not-allowed;
+}
+
+.secondary {
+  border: 1px solid #c8c8c8;
+  background: #ffffff;
+  color: #1f1f1f;
+}
+
+.danger {
+  border: 1px solid #c0392b;
+  background: #ffffff;
+  color: #c0392b;
+}
+
+/* 확인 창의 '삭제'처럼 되돌릴 수 없는 동작을 실제로 실행하는 버튼 */
+.dangerSolid {
+  composes: danger;
+  background: #c0392b;
+  color: #ffffff;
+}
+
+.primary:focus-visible,
+.secondary:focus-visible,
+.danger:focus-visible {
+  outline: 2px solid #2f6f4f;
+  outline-offset: 2px;
+}
+
+/* 버튼 여러 개를 나란히 (좁으면 다음 줄로) */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -14,16 +14,21 @@ export const STATUS_LABELS: Record<ReadingStatus, string> = {
 export const READING_STATUSES: ReadingStatus[] = ['want', 'reading', 'finished']
 
 export type Genre =
-  | '소설'
-  | '에세이'
-  | '인문'
-  | '사회'
-  | '과학'
-  | '경제·경영'
-  | '자기계발'
-  | '역사'
-  | '예술'
-  | '기타'
+  '소설' | '에세이' | '인문' | '사회' | '과학' | '경제·경영' | '자기계발' | '역사' | '예술' | '기타'
+
+/** 고를 수 있는 장르 목록 (PRD US-06 순서) */
+export const GENRES: Genre[] = [
+  '소설',
+  '에세이',
+  '인문',
+  '사회',
+  '과학',
+  '경제·경영',
+  '자기계발',
+  '역사',
+  '예술',
+  '기타',
+]
 
 export interface Book {
   id: string // 앱이 만드는 고유 ID (UUID)

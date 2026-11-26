@@ -1,0 +1,31 @@
+.dialog {
+  width: min(400px, calc(100vw - 32px));
+  padding: 24px;
+  border: none;
+  border-radius: 12px;
+  color: inherit;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 20%);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+}
+
+.message {
+  margin: 0 0 20px;
+  color: #444444;
+  overflow-wrap: anywhere;
+}
+
+.message p {
+  margin: 0 0 4px;
+}
+
+.actions {
+  justify-content: flex-end;
+}

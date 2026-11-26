@@ -3,18 +3,41 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import BookCover from '../components/BookCover'
 import BookNotFound from '../components/BookNotFound'
 import ConfirmDialog from '../components/ConfirmDialog'
+import StatusSelector from '../components/StatusSelector'
 import { useData } from '../store/dataContext'
-import { STATUS_LABELS } from '../types'
+import type { ReadingStatus } from '../types'
+import {
+  getDateInputError,
+  getDateOrderError,
+  isIncompleteDateInput,
+  todayString,
+} from '../utils/date'
+import { applyStatusChange } from '../utils/readingStatus'
 import button from '../components/Button.module.css'
 import styles from './BookDetailPage.module.css'
 
-// 책 상세 화면: 책 정보 보기 + 수정·삭제
-// (상태 바꾸기는 M6, 별점·감상은 M7, 문장 수집은 M8에서 추가)
+type DateField = 'startedAt' | 'finishedAt'
+
+/** 검사를 통과하지 못해 아직 저장하지 않은 날짜 입력값 */
+interface PendingDates {
+  bookId: string
+  startedAt: string
+  finishedAt: string
+  /** 연·월·일 중 일부만 지워서 덜 채운 칸 */
+  incomplete: Record<DateField, boolean>
+}
+
+const NOT_INCOMPLETE: Record<DateField, boolean> = { startedAt: false, finishedAt: false }
+
+// 책 상세 화면: 책 정보 보기 + 상태·날짜 바꾸기 + 수정·삭제
+// (별점·감상은 M7, 문장 수집은 M8에서 추가)
 function BookDetailPage() {
   const { id } = useParams()
-  const { data, deleteBook } = useData()
+  const { data, updateBook, deleteBook } = useData()
   const navigate = useNavigate()
   const [confirmOpen, setConfirmOpen] = useState(false)
+  // 날짜 칸은 올바른 값이면 바로 저장하고, 잘못된 값이면 저장하지 않고 여기에만 담아 둔다
+  const [pending, setPending] = useState<PendingDates | null>(null)
 
   const book = data.books.find((item) => item.id === id)
   if (!book) return <BookNotFound />
@@ -28,6 +51,42 @@ function BookDetailPage() {
   ].filter(Boolean)
 
   const bookId = book.id
+
+  // 화면에 보이는 날짜: 저장 못 한 입력값이 있으면 그것, 없으면 저장된 값
+  const draft = pending?.bookId === bookId ? pending : null
+  const startedAt = draft ? draft.startedAt : (book.startedAt ?? '')
+  const finishedAt = draft ? draft.finishedAt : (book.finishedAt ?? '')
+  const incomplete = draft ? draft.incomplete : NOT_INCOMPLETE
+  const startedAtError = getDateInputError(startedAt, incomplete.startedAt)
+  const finishedAtError = getDateInputError(finishedAt, incomplete.finishedAt)
+  const dateOrderError = getDateOrderError(startedAt, finishedAt)
+
+  // 화살표 함수로 만들어서 위에서 확인한 "책이 있다"는 사실이 함수 안에서도 이어지게 한다
+  const handleStatusChange = (status: ReadingStatus) => {
+    updateBook(bookId, applyStatusChange(book, status, todayString()))
+    // 저장 못 한 날짜 입력값은 버리고, 방금 저장된 날짜를 보여 준다
+    setPending(null)
+  }
+
+  function handleDateChange(field: DateField, input: HTMLInputElement) {
+    const next = { startedAt, finishedAt, [field]: input.value }
+    const nextIncomplete = { ...incomplete, [field]: isIncompleteDateInput(input) }
+    const valid =
+      !getDateInputError(next.startedAt, nextIncomplete.startedAt) &&
+      !getDateInputError(next.finishedAt, nextIncomplete.finishedAt) &&
+      !getDateOrderError(next.startedAt, next.finishedAt)
+
+    if (valid) {
+      // 정말로 비운 칸만 undefined로 저장해서 날짜를 지운다 (덜 채운 칸은 위에서 걸러진다)
+      updateBook(bookId, {
+        startedAt: next.startedAt || undefined,
+        finishedAt: next.finishedAt || undefined,
+      })
+      setPending(null)
+    } else {
+      setPending({ bookId, ...next, incomplete: nextIncomplete })
+    }
+  }
 
   function handleDelete() {
     deleteBook(bookId)
@@ -47,19 +106,73 @@ function BookDetailPage() {
           {meta.length > 0 && <p className={styles.meta}>{meta.join(' · ')}</p>}
 
           <dl className={styles.details}>
-            <div className={styles.row}>
+            <div className={`${styles.row} ${styles.controlRow}`}>
               <dt>상태</dt>
               <dd>
-                <span className={styles.status}>{STATUS_LABELS[book.status]}</span>
+                <StatusSelector value={book.status} onChange={handleStatusChange} />
               </dd>
             </div>
-            <div className={styles.row}>
-              <dt>시작일</dt>
-              <dd>{book.startedAt ?? '-'}</dd>
+            <div className={`${styles.row} ${styles.controlRow}`}>
+              <dt>
+                <label htmlFor="detail-startedAt">시작일</label>
+              </dt>
+              <dd>
+                <input
+                  id="detail-startedAt"
+                  className={styles.dateInput}
+                  type="date"
+                  max={finishedAt && !finishedAtError ? finishedAt : '9999-12-31'}
+                  value={startedAt}
+                  onChange={(e) => handleDateChange('startedAt', e.target)}
+                  aria-invalid={Boolean(startedAtError || dateOrderError)}
+                  aria-describedby={
+                    startedAtError
+                      ? 'detail-startedAt-error'
+                      : dateOrderError
+                        ? 'detail-date-order-error'
+                        : undefined
+                  }
+                />
+                {startedAtError && (
+                  <p id="detail-startedAt-error" className={styles.error}>
+                    {startedAtError}
+                  </p>
+                )}
+              </dd>
             </div>
-            <div className={styles.row}>
-              <dt>완독일</dt>
-              <dd>{book.finishedAt ?? '-'}</dd>
+            <div className={`${styles.row} ${styles.controlRow}`}>
+              <dt>
+                <label htmlFor="detail-finishedAt">완독일</label>
+              </dt>
+              <dd>
+                <input
+                  id="detail-finishedAt"
+                  className={styles.dateInput}
+                  type="date"
+                  min={startedAt && !startedAtError ? startedAt : undefined}
+                  max="9999-12-31"
+                  value={finishedAt}
+                  onChange={(e) => handleDateChange('finishedAt', e.target)}
+                  aria-invalid={Boolean(finishedAtError || dateOrderError)}
+                  aria-describedby={
+                    finishedAtError
+                      ? 'detail-finishedAt-error'
+                      : dateOrderError
+                        ? 'detail-date-order-error'
+                        : undefined
+                  }
+                />
+                {finishedAtError && (
+                  <p id="detail-finishedAt-error" className={styles.error}>
+                    {finishedAtError}
+                  </p>
+                )}
+                {dateOrderError && (
+                  <p id="detail-date-order-error" className={styles.error}>
+                    {dateOrderError} 바로잡기 전까지 날짜는 저장되지 않아요.
+                  </p>
+                )}
+              </dd>
             </div>
             <div className={styles.row}>
               <dt>장르</dt>

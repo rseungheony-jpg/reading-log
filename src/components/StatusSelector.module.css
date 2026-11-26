@@ -1,0 +1,46 @@
+/* 세 칸이 붙어 있는 버튼 묶음 */
+.group {
+  display: inline-flex;
+  max-width: 100%;
+  border: 1px solid #c8c8c8;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.option {
+  flex: 1 1 auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: none;
+  border-left: 1px solid #c8c8c8;
+  background: #ffffff;
+  color: #4a4a4a;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.option:first-child {
+  border-left: none;
+}
+
+.option:hover {
+  background: #f3f3f3;
+}
+
+.selected,
+.selected:hover {
+  background: #2f6f4f;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.option:focus-visible {
+  outline: 2px solid #2f6f4f;
+  outline-offset: -4px;
+}
+
+.selected:focus-visible {
+  outline-color: #ffffff;
+}

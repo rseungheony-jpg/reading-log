@@ -3,6 +3,7 @@ import type { FormEvent, ReactNode } from 'react'
 import BookCover from './BookCover'
 import { GENRES } from '../types'
 import type { Book, Genre } from '../types'
+import { getDateInputError, getDateOrderError, isIncompleteDateInput } from '../utils/date'
 import styles from './BookForm.module.css'
 
 /** 폼에서 저장 버튼을 누르면 넘겨주는 값 (빈 칸은 undefined) */
@@ -59,13 +60,6 @@ function isWebAddress(text: string): boolean {
   return /^https?:\/\/\S+$/i.test(text)
 }
 
-/** PRD 6장 날짜 형식 YYYY-MM-DD (연도 4자리)인지 확인한다 */
-function isDate(text: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(text)
-}
-
-const DATE_FORMAT_ERROR = '날짜를 올바르게 입력해 주세요. (연도는 4자리)'
-
 function toGenre(value: string): Genre | undefined {
   return GENRES.find((genre) => genre === value)
 }
@@ -90,6 +84,8 @@ function BookForm({
   extraActions,
 }: BookFormProps) {
   const [form, setForm] = useState(() => toFormState(initialBook))
+  // 날짜 칸에서 연·월·일 중 일부만 지운 상태인지 (이때 값은 빈칸으로 들어와서 따로 기억한다)
+  const [incompleteDates, setIncompleteDates] = useState({ startedAt: false, finishedAt: false })
 
   const title = form.title.trim()
   const coverUrl = form.coverUrl.trim()
@@ -104,18 +100,9 @@ function BookForm({
     coverUrl !== '' && !isWebAddress(coverUrl)
       ? '표지 주소는 http:// 또는 https://로 시작해야 해요.'
       : ''
-  const startedAtError = form.startedAt !== '' && !isDate(form.startedAt) ? DATE_FORMAT_ERROR : ''
-  const finishedAtError =
-    form.finishedAt !== '' && !isDate(form.finishedAt) ? DATE_FORMAT_ERROR : ''
-  // 두 날짜가 모두 올바를 때만 순서를 비교한다 (YYYY-MM-DD는 글자 순서 = 날짜 순서)
-  const dateOrderError =
-    !startedAtError &&
-    !finishedAtError &&
-    form.startedAt !== '' &&
-    form.finishedAt !== '' &&
-    form.finishedAt < form.startedAt
-      ? '완독일은 시작일보다 앞설 수 없어요.'
-      : ''
+  const startedAtError = getDateInputError(form.startedAt, incompleteDates.startedAt)
+  const finishedAtError = getDateInputError(form.finishedAt, incompleteDates.finishedAt)
+  const dateOrderError = getDateOrderError(form.startedAt, form.finishedAt)
   const canSave =
     !titleMissing &&
     !pageCountError &&
@@ -126,6 +113,11 @@ function BookForm({
 
   function setField(name: keyof FormState, value: string) {
     setForm((prev) => ({ ...prev, [name]: value }))
+  }
+
+  function setDateField(name: 'startedAt' | 'finishedAt', input: HTMLInputElement) {
+    setField(name, input.value)
+    setIncompleteDates((prev) => ({ ...prev, [name]: isIncompleteDateInput(input) }))
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -286,9 +278,15 @@ function BookForm({
                   // 연도를 5자리 이상 넣지 못하게 막는다
                   max="9999-12-31"
                   value={form.startedAt}
-                  onChange={(e) => setField('startedAt', e.target.value)}
+                  onChange={(e) => setDateField('startedAt', e.target)}
                   aria-invalid={Boolean(startedAtError || dateOrderError)}
-                  aria-describedby={startedAtError ? 'startedAt-error' : undefined}
+                  aria-describedby={
+                    startedAtError
+                      ? 'startedAt-error'
+                      : dateOrderError
+                        ? 'date-order-error'
+                        : undefined
+                  }
                 />
                 {startedAtError && (
                   <p id="startedAt-error" className={styles.error}>
@@ -306,7 +304,7 @@ function BookForm({
                   type="date"
                   max="9999-12-31"
                   value={form.finishedAt}
-                  onChange={(e) => setField('finishedAt', e.target.value)}
+                  onChange={(e) => setDateField('finishedAt', e.target)}
                   aria-invalid={Boolean(finishedAtError || dateOrderError)}
                   aria-describedby={
                     finishedAtError

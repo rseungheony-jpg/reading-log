@@ -6,6 +6,8 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import QuoteSection from '../components/QuoteSection'
 import StarRating from '../components/StarRating'
 import StatusSelector from '../components/StatusSelector'
+import GenreSelect from '../components/GenreSelect'
+import TagInput from '../components/TagInput'
 import { useData } from '../store/dataContext'
 import type { ReadingStatus } from '../types'
 import {
@@ -15,6 +17,7 @@ import {
   todayString,
 } from '../utils/date'
 import { applyStatusChange } from '../utils/readingStatus'
+import { collectTags, uniqueTags } from '../utils/tags'
 import button from '../components/Button.module.css'
 import styles from './BookDetailPage.module.css'
 
@@ -189,24 +192,35 @@ function BookDetailPage() {
                 />
               </dd>
             </div>
-            <div className={styles.row}>
-              <dt>장르</dt>
-              <dd>{book.genre ?? '-'}</dd>
-            </div>
-            <div className={styles.row}>
-              <dt>태그</dt>
+            <div className={`${styles.row} ${styles.controlRow}`}>
+              <dt>
+                <label htmlFor="detail-genre">장르</label>
+              </dt>
               <dd>
-                {book.tags.length === 0 ? (
-                  '-'
-                ) : (
-                  <ul className={styles.tags}>
-                    {book.tags.map((tag) => (
-                      <li key={tag} className={styles.tag}>
-                        #{tag}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                {/* 고르는 즉시 저장한다. "선택 안 함"은 장르 없음(undefined) */}
+                <GenreSelect
+                  id="detail-genre"
+                  className={styles.select}
+                  value={book.genre}
+                  onChange={(genre) => updateBook(bookId, { genre })}
+                />
+              </dd>
+            </div>
+            <div className={`${styles.row} ${styles.controlRow}`}>
+              <dt>
+                <label htmlFor="detail-tags">태그</label>
+              </dt>
+              <dd className={styles.tagCell}>
+                {/* 태그를 붙이거나 지우는 즉시 저장한다 */}
+                <TagInput
+                  // 다른 책으로 옮겨 가면 쓰던 글자를 비운다
+                  key={bookId}
+                  id="detail-tags"
+                  // 예전에 "#성장"·"SF"와 "sf"처럼 저장된 태그도 정리해서 보여 준다
+                  value={uniqueTags(book.tags)}
+                  onChange={(tags) => updateBook(bookId, { tags })}
+                  suggestions={collectTags(data.books)}
+                />
               </dd>
             </div>
           </dl>

@@ -62,7 +62,8 @@
   padding-top: 11px;
 }
 
-.dateInput {
+.dateInput,
+.select {
   min-height: 44px;
   padding: 8px 12px;
   border: 1px solid #c8c8c8;
@@ -72,7 +73,8 @@
   font: inherit;
 }
 
-.dateInput:focus {
+.dateInput:focus,
+.select:focus {
   outline: 2px solid #2f6f4f;
   outline-offset: 1px;
   border-color: #2f6f4f;
@@ -88,21 +90,10 @@
   font-size: 0.875rem;
 }
 
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tag {
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: #f1f1f1;
-  font-size: 0.875rem;
-  overflow-wrap: anywhere;
+/* 태그 칸은 남은 너비를 쓰되 너무 넓어지지 않게 */
+.row .tagCell {
+  flex: 1;
+  max-width: 420px;
 }
 
 /* 감상 등 책 정보 아래에 이어지는 영역 */
@@ -154,5 +145,10 @@
 
   .cover {
     flex: none;
+  }
+
+  /* 정보 영역이 남은 너비를 모두 쓴다 (태그 안내 문구 길이에 따라 칸 너비가 바뀌지 않게) */
+  .info {
+    flex: 1;
   }
 }

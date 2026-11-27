@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import BookCover from './BookCover'
-import { GENRES } from '../types'
+import GenreSelect from './GenreSelect'
+import TagInput from './TagInput'
+import { useData } from '../store/dataContext'
 import type { Book, Genre } from '../types'
 import { getDateInputError, getDateOrderError, isIncompleteDateInput } from '../utils/date'
+import { addTags, collectTags, uniqueTags } from '../utils/tags'
 import styles from './BookForm.module.css'
 
 /** 폼에서 저장 버튼을 누르면 넘겨주는 값 (빈 칸은 undefined) */
@@ -26,8 +29,6 @@ interface FormState {
   publisher: string
   pageCount: string
   coverUrl: string
-  genre: string
-  tags: string
   startedAt: string
   finishedAt: string
 }
@@ -40,8 +41,6 @@ function toFormState(book?: Book): FormState {
     publisher: book?.publisher ?? '',
     pageCount: book?.pageCount === undefined ? '' : String(book.pageCount),
     coverUrl: book?.coverUrl ?? '',
-    genre: book?.genre ?? '',
-    tags: book?.tags.join(', ') ?? '',
     startedAt: book?.startedAt ?? '',
     finishedAt: book?.finishedAt ?? '',
   }
@@ -58,10 +57,6 @@ function splitList(text: string): string[] {
 
 function isWebAddress(text: string): boolean {
   return /^https?:\/\/\S+$/i.test(text)
-}
-
-function toGenre(value: string): Genre | undefined {
-  return GENRES.find((genre) => genre === value)
 }
 
 interface BookFormProps {
@@ -90,6 +85,13 @@ function BookForm({
     const state = toFormState(initialBook)
     return initialTitle && !initialBook ? { ...state, title: initialTitle } : state
   })
+  // 장르·태그는 글자가 아니라 정해진 값·목록이라 따로 담는다
+  const [genre, setGenre] = useState<Genre | undefined>(initialBook?.genre)
+  const [tags, setTags] = useState<string[]>(() => uniqueTags(initialBook?.tags ?? []))
+  // 태그 칸에 쓰고 아직 붙이지 않은 글자 (저장할 때 함께 붙인다)와, 그때 붙이지 못한 이유
+  const [tagDraft, setTagDraft] = useState('')
+  const [tagError, setTagError] = useState('')
+  const { data } = useData()
   // 날짜 칸에서 연·월·일 중 일부만 지운 상태인지 (이때 값은 빈칸으로 들어와서 따로 기억한다)
   const [incompleteDates, setIncompleteDates] = useState({ startedAt: false, finishedAt: false })
 
@@ -130,14 +132,22 @@ function BookForm({
     event.preventDefault()
     if (!canSave) return
 
+    // 태그 칸에 남은 글자도 태그로 붙여서 저장한다. 붙일 수 없는 글자(너무 긺 등)가 있으면 저장하지 않고 알려 준다
+    const tagResult = addTags(tags, tagDraft.split(','))
+    if (tagResult.failed.length > 0) {
+      setTagError(tagResult.message)
+      document.getElementById('tags')?.focus()
+      return
+    }
+
     onSubmit({
       title,
       authors: splitList(form.authors),
       publisher: form.publisher.trim() || undefined,
       pageCount: form.pageCount === '' ? undefined : Number(form.pageCount),
       coverUrl: coverUrl || undefined,
-      genre: toGenre(form.genre),
-      tags: splitList(form.tags),
+      genre,
+      tags: tagResult.tags,
       startedAt: form.startedAt || undefined,
       finishedAt: form.finishedAt || undefined,
     })
@@ -243,32 +253,28 @@ function BookForm({
               <label htmlFor="genre" className={styles.label}>
                 장르
               </label>
-              <select
+              <GenreSelect
                 id="genre"
                 className={`${styles.input} ${styles.short}`}
-                value={form.genre}
-                onChange={(e) => setField('genre', e.target.value)}
-              >
-                <option value="">선택 안 함</option>
-                {GENRES.map((genre) => (
-                  <option key={genre} value={genre}>
-                    {genre}
-                  </option>
-                ))}
-              </select>
+                value={genre}
+                onChange={setGenre}
+              />
             </div>
 
             <div className={styles.field}>
               <label htmlFor="tags" className={styles.label}>
                 태그
               </label>
-              <input
+              <TagInput
                 id="tags"
-                className={styles.input}
-                value={form.tags}
-                onChange={(e) => setField('tags', e.target.value)}
-                placeholder="여러 개면 쉼표(,)로 나눠 주세요 (예: 성장, 가족)"
-                maxLength={300}
+                value={tags}
+                onChange={setTags}
+                suggestions={collectTags(data.books)}
+                onDraftChange={(draft) => {
+                  setTagDraft(draft)
+                  setTagError('')
+                }}
+                error={tagError}
               />
             </div>
 

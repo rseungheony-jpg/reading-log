@@ -67,6 +67,8 @@ function toGenre(value: string): Genre | undefined {
 interface BookFormProps {
   /** 수정할 책. 없으면 빈 폼으로 시작한다 */
   initialBook?: Book
+  /** 새 책을 추가할 때 제목 칸에 미리 넣어 둘 글자 (예: 검색하던 검색어) */
+  initialTitle?: string
   /** true면 장르·태그·날짜 칸도 보여 준다 (수정 화면) */
   showDetails?: boolean
   submitLabel: string
@@ -78,12 +80,16 @@ interface BookFormProps {
 // 책 정보 입력 폼 + 표지 미리보기. 책 추가 화면과 책 수정 화면이 함께 쓴다.
 function BookForm({
   initialBook,
+  initialTitle,
   showDetails = false,
   submitLabel,
   onSubmit,
   extraActions,
 }: BookFormProps) {
-  const [form, setForm] = useState(() => toFormState(initialBook))
+  const [form, setForm] = useState(() => {
+    const state = toFormState(initialBook)
+    return initialTitle && !initialBook ? { ...state, title: initialTitle } : state
+  })
   // 날짜 칸에서 연·월·일 중 일부만 지운 상태인지 (이때 값은 빈칸으로 들어와서 따로 기억한다)
   const [incompleteDates, setIncompleteDates] = useState({ startedAt: false, finishedAt: false })
 

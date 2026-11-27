@@ -1,0 +1,92 @@
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.inputRow {
+  display: flex;
+  gap: 8px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #c8c8c8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+}
+
+.input:focus {
+  outline: 2px solid #2f6f4f;
+  outline-offset: 1px;
+  border-color: #2f6f4f;
+}
+
+.hint {
+  margin: 0;
+  color: #6b6b6b;
+  font-size: 0.875rem;
+}
+
+.status:empty {
+  display: none;
+}
+
+.message {
+  margin: 0;
+}
+
+/* 결과 없음 · 오류 안내 상자 */
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.error {
+  border-color: #e6b8b2;
+  background: #fdf3f2;
+}
+
+.error .message {
+  color: #a3301f;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 아래쪽 "직접 입력하기" (언제든 누를 수 있다) */
+.manual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e5e5;
+}

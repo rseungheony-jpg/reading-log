@@ -1,19 +1,50 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import BookCover from '../components/BookCover'
 import BookForm from '../components/BookForm'
+import BookSearch from '../components/BookSearch'
 import type { BookFormValues } from '../components/BookForm'
 import { useData } from '../store/dataContext'
 import type { Book } from '../types'
 import button from '../components/Button.module.css'
 import styles from './AddBookPage.module.css'
 
-// 책 추가 화면 (M3: 직접 입력만. 도서 검색은 M9에서 추가)
+/** 직접 입력으로 저장한 책 + 저장한 그 순간의 화면 기록(location.key) */
+interface SavedBook {
+  book: Book
+  locationKey: string
+}
+
+// 책 추가 화면: 도서 검색(기본)과 직접 입력 중 하나를 보여 준다 (PRD US-01, US-02)
+// - 검색: /add?q=검색어  → 결과로 추가하면 바로 책 상세로 간다
+// - 직접 입력: /add?q=검색어&mode=manual&title=제목  → 저장하면 완료 안내가 나온다
+// 화면 종류를 주소에 남겨서, 휴대폰 뒤로 가기로 직접 입력 → 검색 화면으로 돌아올 수 있다.
 function AddBookPage() {
   const { addBook } = useData()
-  const [savedBook, setSavedBook] = useState<Book | null>(null)
-  // '하나 더 추가'를 누를 때마다 바꿔서 폼을 빈 칸으로 새로 만든다
-  const [formKey, setFormKey] = useState(0)
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const manual = searchParams.get('mode') === 'manual'
+  const query = searchParams.get('q') ?? ''
+
+  const [saved, setSaved] = useState<SavedBook | null>(null)
+  // 저장한 뒤 다른 곳으로 이동했다 돌아오면(뒤로 가기 등) 완료 안내 대신 원래 화면을 보여 준다
+  const savedBook = saved?.locationKey === location.key ? saved.book : null
+
+  function openManualInput(title: string) {
+    // 검색어(q)는 남겨 두어, 뒤로 가기·"검색으로 돌아가기"로 같은 검색 결과에 돌아오게 한다
+    const params = new URLSearchParams()
+    if (query) params.set('q', query)
+    params.set('mode', 'manual')
+    if (title) params.set('title', title)
+    setSearchParams(params)
+  }
+
+  function backToSearch() {
+    // 검색 화면에서 넘어왔으면 뒤로 가기, 주소로 바로 열었으면 검색 화면으로 바꿔 끼운다
+    if (location.key !== 'default') navigate(-1)
+    else setSearchParams(query ? { q: query } : {}, { replace: true })
+  }
 
   function handleSubmit(values: BookFormValues) {
     const book = addBook({
@@ -26,12 +57,13 @@ function AddBookPage() {
       status: 'want',
       tags: [],
     })
-    setSavedBook(book)
+    setSaved({ book, locationKey: location.key })
   }
 
   function handleAddAnother() {
-    setSavedBook(null)
-    setFormKey((key) => key + 1)
+    // 다음 책은 검색 화면에서 새로 시작한다
+    setSaved(null)
+    setSearchParams({}, { replace: true })
   }
 
   if (savedBook) {
@@ -63,11 +95,32 @@ function AddBookPage() {
     )
   }
 
+  if (manual) {
+    return (
+      <>
+        <h1 className={styles.heading}>책 추가</h1>
+        <p className={styles.lead}>책 정보를 직접 입력해 주세요. 제목만 꼭 필요해요.</p>
+        <BookForm
+          // 주소가 바뀌어 다시 들어오면 폼을 새로 만든다 (미리 넣을 제목도 다시 반영)
+          key={location.key}
+          initialTitle={searchParams.get('title') ?? ''}
+          submitLabel="저장"
+          onSubmit={handleSubmit}
+          extraActions={
+            <button type="button" className={button.secondary} onClick={backToSearch}>
+              검색으로 돌아가기
+            </button>
+          }
+        />
+      </>
+    )
+  }
+
   return (
     <>
       <h1 className={styles.heading}>책 추가</h1>
-      <p className={styles.lead}>책 정보를 직접 입력해 주세요. 제목만 꼭 필요해요.</p>
-      <BookForm key={formKey} submitLabel="저장" onSubmit={handleSubmit} />
+      <p className={styles.lead}>검색해서 고르면 표지·저자·출판사·쪽수가 자동으로 채워져요.</p>
+      <BookSearch onManualInput={openManualInput} />
     </>
   )
 }

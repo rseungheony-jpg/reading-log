@@ -11,7 +11,11 @@ export type StatusChange = Pick<Book, 'status' | 'startedAt' | 'finishedAt'>
  *   단, 시작일이 오늘보다 뒤면 같은 이유로 시작일과 같은 날로 채운다.
  * - 이미 들어 있는 날짜는 덮어쓰지 않고, 다른 상태로 되돌려도 날짜를 지우지 않는다.
  */
-export function applyStatusChange(book: Book, status: ReadingStatus, today: string): StatusChange {
+export function applyStatusChange(
+  book: Pick<Book, 'startedAt' | 'finishedAt'>,
+  status: ReadingStatus,
+  today: string,
+): StatusChange {
   let { startedAt, finishedAt } = book
 
   if (status === 'reading' && !startedAt) {

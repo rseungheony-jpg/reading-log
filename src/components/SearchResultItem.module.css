@@ -1,0 +1,95 @@
+.item {
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.expanded {
+  border-color: #2f6f4f;
+}
+
+.registered {
+  background: #fafafa;
+}
+
+/* 표지 + 글자. 펼칠 수 있는 결과에서는 이 부분 전체가 버튼이다 */
+.summary {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+}
+
+.toggle {
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: #f3f7f5;
+}
+
+.toggle:focus-visible {
+  outline: 2px solid #2f6f4f;
+  outline-offset: 2px;
+}
+
+.cover {
+  flex-shrink: 0;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  color: #6b6b6b;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.registeredRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 0 12px 12px;
+}
+
+.badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e5e5e5;
+  color: #3a3a3a;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* 펼쳐진 칸: 상태 고르기 + 추가 버튼 */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.panelLabel {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.875rem;
+}

@@ -23,6 +23,100 @@
   text-decoration: none;
 }
 
+/* 검색창 + 장르·태그·정렬 칸
+   좁은 화면: 검색창이 한 줄을 다 쓰고, 아래에 고르는 칸 3개가 나란히 / 1024px 이상: 한 줄에 모두 */
+.toolbar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.searchBox {
+  position: relative;
+  grid-column: 1 / -1;
+}
+
+.search,
+.select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #c8c8c8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+}
+
+.search {
+  padding: 8px 44px 8px 12px;
+}
+
+/* 브라우저가 따로 그리는 지우기 버튼은 숨기고 아래 × 버튼을 쓴다 */
+.search::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.select {
+  min-width: 0;
+  padding: 8px 6px;
+  font-size: 0.9rem;
+}
+
+.search:focus,
+.select:focus {
+  outline: 2px solid #2f6f4f;
+  outline-offset: 1px;
+  border-color: #2f6f4f;
+}
+
+.clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  color: #6b6b6b;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.clear:hover {
+  color: #1f1f1f;
+}
+
+@media (min-width: 768px) {
+  .select {
+    padding: 8px 12px;
+    font-size: 1rem;
+  }
+}
+
+/* 사이드바를 빼고도 넉넉한 넓은 화면에서만 한 줄로 놓는다 (768px에서는 한 줄에 다 들어가지 않는다) */
+@media (min-width: 1024px) {
+  .toolbar {
+    grid-template-columns: minmax(200px, 1fr) repeat(3, minmax(120px, auto));
+  }
+
+  .searchBox {
+    grid-column: auto;
+  }
+}
+
+/* 조건에 맞는 책이 없을 때: 안내 + 초기화 버튼 */
+.noMatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.noMatch .tabEmpty {
+  margin-bottom: 12px;
+}
+
 /* 상태 탭: 360px 폭에서도 네 개가 한 줄에 들어가게 좁게 둔다.
    (그래도 넘치는 아주 좁은 화면에서는 탭 줄 안에서만 옆으로 밀어 볼 수 있다) */
 .tabs {

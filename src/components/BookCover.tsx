@@ -1,8 +1,18 @@
 import { useState } from 'react'
 import styles from './BookCover.module.css'
 
-// 기본 표지 색상들. 제목에 따라 하나를 골라서, 같은 제목은 늘 같은 색이 된다.
-const COLORS = ['#2f6f4f', '#3d5a80', '#8a4f7d', '#b5651d', '#5c6b2f', '#7a3e3e', '#2f6b73', '#5a4e8c']
+// 기본 표지 색상들: 양장본 천 색 8가지 (모두 금박 글씨가 잘 읽히는 어두운 색).
+// 제목에 따라 하나를 골라서, 같은 제목은 늘 같은 색이 된다.
+const COLORS = [
+  '#1f4d3a',
+  '#2b3f5c',
+  '#5e2f4a',
+  '#7a4a22',
+  '#46522a',
+  '#6b2e2e',
+  '#1f4f57',
+  '#3e3768',
+]
 
 function pickColor(title: string): string {
   let sum = 0

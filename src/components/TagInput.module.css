@@ -21,8 +21,8 @@
   max-width: 100%;
   padding-left: 12px;
   border-radius: 999px;
-  background: #e8f1ec;
-  color: #24553c;
+  background: var(--cloth-wash);
+  color: var(--cloth);
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -51,11 +51,11 @@
 }
 
 .remove:hover {
-  color: #c0392b;
+  color: var(--danger);
 }
 
 .remove:focus-visible {
-  outline: 2px solid #2f6f4f;
+  outline: 2px solid var(--cloth);
   outline-offset: -6px;
 }
 
@@ -68,21 +68,21 @@
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
-  border: 1px solid #c8c8c8;
-  border-radius: 8px;
-  background: #ffffff;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
   color: inherit;
   font: inherit;
 }
 
 .input:focus {
-  outline: 2px solid #2f6f4f;
+  outline: 2px solid var(--cloth);
   outline-offset: 1px;
-  border-color: #2f6f4f;
+  border-color: var(--cloth);
 }
 
 .input:disabled {
-  background: #f3f3f3;
+  background: var(--wash);
 }
 
 .list {
@@ -95,9 +95,9 @@
   margin: 0;
   padding: 4px 0;
   overflow-y: auto;
-  border: 1px solid #c8c8c8;
-  border-radius: 8px;
-  background: #ffffff;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
   box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
   list-style: none;
 }
@@ -117,7 +117,7 @@
 
 .option:hover,
 .active {
-  background: #e8f1ec;
+  background: var(--cloth-wash);
 }
 
 .hint,
@@ -127,9 +127,9 @@
 }
 
 .hint {
-  color: #6b6b6b;
+  color: var(--pencil);
 }
 
 .message {
-  color: #a3301f;
+  color: var(--danger-ink);
 }

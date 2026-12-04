@@ -4,5 +4,5 @@
 
 .text {
   margin: 0 0 20px;
-  color: #6b6b6b;
+  color: var(--pencil);
 }

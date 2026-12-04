@@ -3,9 +3,9 @@
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
-  background: #fafafa;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--wash);
 }
 
 .field {
@@ -21,7 +21,7 @@
 }
 
 .required {
-  color: #2f6f4f;
+  color: var(--cloth);
   font-weight: 400;
 }
 
@@ -29,21 +29,21 @@
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
-  border: 1px solid #c8c8c8;
-  border-radius: 8px;
-  background: #ffffff;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
   color: inherit;
   font: inherit;
 }
 
 .input:focus {
-  outline: 2px solid #2f6f4f;
+  outline: 2px solid var(--cloth);
   outline-offset: 1px;
-  border-color: #2f6f4f;
+  border-color: var(--cloth);
 }
 
 .input[aria-invalid='true'] {
-  border-color: #c0392b;
+  border-color: var(--danger);
 }
 
 .text {
@@ -72,9 +72,9 @@
 }
 
 .hint {
-  color: #6b6b6b;
+  color: var(--pencil);
 }
 
 .error {
-  color: #c0392b;
+  color: var(--danger);
 }

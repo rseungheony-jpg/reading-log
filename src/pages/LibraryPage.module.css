@@ -16,9 +16,9 @@
   justify-content: center;
   min-height: 44px;
   padding: 0 20px;
-  border-radius: 8px;
-  background: #2f6f4f;
-  color: #ffffff;
+  border-radius: var(--radius);
+  background: var(--cloth);
+  color: var(--on-cloth);
   font-weight: 600;
   text-decoration: none;
 }
@@ -41,9 +41,9 @@
 .select {
   width: 100%;
   min-height: 44px;
-  border: 1px solid #c8c8c8;
-  border-radius: 8px;
-  background: #ffffff;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
   color: inherit;
   font: inherit;
 }
@@ -65,9 +65,9 @@
 
 .search:focus,
 .select:focus {
-  outline: 2px solid #2f6f4f;
+  outline: 2px solid var(--cloth);
   outline-offset: 1px;
-  border-color: #2f6f4f;
+  border-color: var(--cloth);
 }
 
 .clear {
@@ -78,13 +78,13 @@
   height: 44px;
   border: none;
   background: none;
-  color: #6b6b6b;
+  color: var(--pencil);
   font-size: 1.25rem;
   cursor: pointer;
 }
 
 .clear:hover {
-  color: #1f1f1f;
+  color: var(--ink);
 }
 
 @media (min-width: 768px) {
@@ -123,7 +123,7 @@
   display: flex;
   margin: 16px 0 20px;
   overflow-x: auto;
-  border-bottom: 1px solid #e5e5e5;
+  border-bottom: 1px solid var(--line);
   scrollbar-width: none;
 }
 
@@ -135,14 +135,14 @@
   border: none;
   border-bottom: 3px solid transparent;
   background: none;
-  color: #6b6b6b;
+  color: var(--pencil);
   white-space: nowrap;
   cursor: pointer;
 }
 
 .activeTab {
-  border-bottom-color: #2f6f4f;
-  color: #2f6f4f;
+  border-bottom-color: var(--cloth);
+  color: var(--cloth);
   font-weight: 700;
 }
 
@@ -182,7 +182,7 @@
 
 .tabEmpty {
   margin: 32px 0;
-  color: #6b6b6b;
+  color: var(--pencil);
   text-align: center;
 }
 
@@ -194,8 +194,8 @@
   gap: 8px;
   margin-top: 48px;
   padding: 32px 16px;
-  border: 1px dashed #c8c8c8;
-  border-radius: 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
   text-align: center;
 }
 
@@ -207,5 +207,5 @@
 
 .emptyText {
   margin: 0 0 8px;
-  color: #6b6b6b;
+  color: var(--pencil);
 }

@@ -7,7 +7,7 @@
   justify-content: center;
   min-height: 44px;
   padding: 0 20px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -15,39 +15,39 @@
 
 .primary {
   border: none;
-  background: #2f6f4f;
-  color: #ffffff;
+  background: var(--cloth);
+  color: var(--on-cloth);
 }
 
 .primary:disabled {
-  background: #c8c8c8;
-  color: #ffffff;
+  background: var(--line);
+  color: var(--pencil);
   cursor: not-allowed;
 }
 
 .secondary {
-  border: 1px solid #c8c8c8;
-  background: #ffffff;
-  color: #1f1f1f;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .danger {
-  border: 1px solid #c0392b;
-  background: #ffffff;
-  color: #c0392b;
+  border: 1px solid var(--danger);
+  background: var(--surface);
+  color: var(--danger);
 }
 
 /* 확인 창의 '삭제'처럼 되돌릴 수 없는 동작을 실제로 실행하는 버튼 */
 .dangerSolid {
   composes: danger;
-  background: #c0392b;
-  color: #ffffff;
+  background: var(--danger);
+  color: var(--on-cloth);
 }
 
 .primary:focus-visible,
 .secondary:focus-visible,
 .danger:focus-visible {
-  outline: 2px solid #2f6f4f;
+  outline: 2px solid var(--cloth);
   outline-offset: 2px;
 }
 

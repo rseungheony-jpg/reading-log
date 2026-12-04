@@ -5,8 +5,8 @@
   right: 0;
   bottom: 0;
   z-index: 10;
-  background: #ffffff;
-  border-top: 1px solid #e5e5e5;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -26,19 +26,41 @@
 }
 
 .link {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 56px;
   min-width: 44px;
-  color: #6b6b6b;
+  color: var(--pencil);
   font-size: 0.875rem;
   text-decoration: none;
 }
 
+.link:focus-visible {
+  outline: 2px solid var(--cloth);
+  outline-offset: -4px;
+  border-radius: var(--radius);
+}
+
 .active {
-  color: #2f6f4f;
+  color: var(--cloth);
   font-weight: 700;
+}
+
+/* 가름끈: 지금 펼쳐 둔 메뉴에 금색 리본이 걸려 있다.
+   모바일에서는 탭 위쪽 가장자리에서 아래로 늘어진다. */
+.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 10px;
+  height: 14px;
+  margin-left: -5px;
+  background: var(--foil);
+  /* 리본 끝을 V자로 자른 모양 */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
 }
 
 /* PC: 왼쪽 사이드바 */
@@ -47,44 +69,47 @@
     position: sticky;
     top: 0;
     bottom: auto;
-    width: 200px;
+    width: 208px;
     height: 100svh;
     flex-shrink: 0;
     border-top: none;
-    border-right: 1px solid #e5e5e5;
-    padding: 24px 12px;
+    border-right: 1px solid var(--line);
+    padding: 28px 16px 24px 0;
   }
 
   .title {
     display: block;
-    margin: 0 0 16px;
-    padding: 0 12px;
-    font-size: 1.125rem;
+    margin: 0 0 24px;
+    padding: 0 20px 0 28px;
+    font-family: var(--font-book);
+    font-size: 1.25rem;
     font-weight: 700;
+    letter-spacing: -0.01em;
   }
 
   .list {
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
   }
 
   .link {
     justify-content: flex-start;
     min-height: 44px;
-    padding: 0 12px;
-    border-radius: 8px;
+    padding: 0 12px 0 28px;
+    border-radius: 0 var(--radius) var(--radius) 0;
     font-size: 1rem;
   }
 
   .link:hover {
-    background: #f3f3f3;
+    background: var(--wash);
   }
 
-  .active {
-    background: #e8f2ec;
-  }
-
-  .active:hover {
-    background: #e8f2ec;
+  /* PC에서는 가름끈이 메뉴 왼쪽 끝에 세로로 걸린다 */
+  .active::before {
+    top: 0;
+    left: 10px;
+    width: 8px;
+    height: 100%;
+    margin-left: 0;
   }
 }

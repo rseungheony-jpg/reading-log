@@ -23,7 +23,7 @@
 
 .meta {
   margin: 0 0 16px;
-  color: #6b6b6b;
+  color: var(--pencil);
   overflow-wrap: anywhere;
 }
 
@@ -43,7 +43,7 @@
 .row dt {
   flex: none;
   width: 56px;
-  color: #6b6b6b;
+  color: var(--pencil);
   font-size: 0.875rem;
 }
 
@@ -66,27 +66,27 @@
 .select {
   min-height: 44px;
   padding: 8px 12px;
-  border: 1px solid #c8c8c8;
-  border-radius: 8px;
-  background: #ffffff;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
   color: inherit;
   font: inherit;
 }
 
 .dateInput:focus,
 .select:focus {
-  outline: 2px solid #2f6f4f;
+  outline: 2px solid var(--cloth);
   outline-offset: 1px;
-  border-color: #2f6f4f;
+  border-color: var(--cloth);
 }
 
 .dateInput[aria-invalid='true'] {
-  border-color: #c0392b;
+  border-color: var(--danger);
 }
 
 .error {
   margin: 4px 0 0;
-  color: #c0392b;
+  color: var(--danger);
   font-size: 0.875rem;
 }
 
@@ -100,7 +100,7 @@
 .section {
   margin-top: 32px;
   padding-top: 24px;
-  border-top: 1px solid #e5e5e5;
+  border-top: 1px solid var(--line);
 }
 
 .sectionTitle {
@@ -113,9 +113,9 @@
   width: 100%;
   min-height: 160px;
   padding: 12px;
-  border: 1px solid #c8c8c8;
-  border-radius: 8px;
-  background: #ffffff;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
   color: inherit;
   font: inherit;
   line-height: 1.6;
@@ -123,14 +123,14 @@
 }
 
 .review:focus {
-  outline: 2px solid #2f6f4f;
+  outline: 2px solid var(--cloth);
   outline-offset: 1px;
-  border-color: #2f6f4f;
+  border-color: var(--cloth);
 }
 
 .count {
   margin: 6px 0 0;
-  color: #6b6b6b;
+  color: var(--pencil);
   font-size: 0.875rem;
   text-align: right;
 }

@@ -4,7 +4,7 @@
 
 .lead {
   margin: 0 0 20px;
-  color: #6b6b6b;
+  color: var(--pencil);
 }
 
 .actions {
@@ -24,11 +24,12 @@
 
 .doneMessage {
   margin: 0 0 8px;
-  color: #2f6f4f;
+  color: var(--cloth);
   font-weight: 700;
 }
 
 .doneTitle {
+  font-family: var(--font-book);
   margin: 0;
   font-size: 1.125rem;
   font-weight: 700;
@@ -37,7 +38,7 @@
 
 .doneMeta {
   margin: 4px 0 0;
-  color: #6b6b6b;
+  color: var(--pencil);
 }
 
 @media (max-width: 479px) {

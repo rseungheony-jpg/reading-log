@@ -1,15 +1,15 @@
 .item {
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
-  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .expanded {
-  border-color: #2f6f4f;
+  border-color: var(--cloth);
 }
 
 .registered {
-  background: #fafafa;
+  background: var(--wash);
 }
 
 /* 표지 + 글자. 펼칠 수 있는 결과에서는 이 부분 전체가 버튼이다 */
@@ -24,7 +24,7 @@
 
 .toggle {
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -32,11 +32,11 @@
 }
 
 .toggle:hover {
-  background: #f3f7f5;
+  background: var(--wash);
 }
 
 .toggle:focus-visible {
-  outline: 2px solid #2f6f4f;
+  outline: 2px solid var(--cloth);
   outline-offset: 2px;
 }
 
@@ -52,12 +52,13 @@
 }
 
 .title {
+  font-family: var(--font-book);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 .meta {
-  color: #6b6b6b;
+  color: var(--pencil);
   font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
@@ -73,8 +74,8 @@
 .badge {
   padding: 4px 10px;
   border-radius: 999px;
-  background: #e5e5e5;
-  color: #3a3a3a;
+  background: var(--line);
+  color: var(--ink-soft);
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -85,7 +86,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 12px;
-  border-top: 1px solid #e5e5e5;
+  border-top: 1px solid var(--line);
 }
 
 .panelLabel {

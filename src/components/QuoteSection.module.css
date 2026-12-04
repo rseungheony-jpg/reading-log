@@ -1,7 +1,7 @@
 .section {
   margin-top: 32px;
   padding-top: 24px;
-  border-top: 1px solid #e5e5e5;
+  border-top: 1px solid var(--line);
 }
 
 .header {
@@ -19,7 +19,7 @@
 }
 
 .count {
-  color: #6b6b6b;
+  color: var(--pencil);
   font-weight: 400;
 }
 
@@ -29,7 +29,7 @@
 
 .empty {
   margin: 0;
-  color: #6b6b6b;
+  color: var(--pencil);
 }
 
 .list {
@@ -47,8 +47,8 @@
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 
 .body {
@@ -57,16 +57,17 @@
 
 .page {
   margin: 0 0 4px;
-  color: #2f6f4f;
+  color: var(--cloth);
   font-size: 0.875rem;
   font-weight: 600;
 }
 
 /* 문장 본문: 줄바꿈을 그대로 보여 주고, 긴 단어도 칸 밖으로 넘치지 않게 */
 .text {
+  font-family: var(--font-book);
   margin: 0;
   padding-left: 12px;
-  border-left: 3px solid #cfe3d7;
+  border-left: 3px solid var(--cloth-line);
   line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -74,7 +75,7 @@
 
 .memo {
   margin: 8px 0 0;
-  color: #6b6b6b;
+  color: var(--pencil);
   font-size: 0.875rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;

@@ -2,7 +2,7 @@
   width: min(400px, calc(100vw - 32px));
   padding: 24px;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--radius);
   color: inherit;
   box-shadow: 0 8px 32px rgb(0 0 0 / 20%);
 }
@@ -18,7 +18,7 @@
 
 .message {
   margin: 0 0 20px;
-  color: #444444;
+  color: var(--ink-soft);
   overflow-wrap: anywhere;
 }
 

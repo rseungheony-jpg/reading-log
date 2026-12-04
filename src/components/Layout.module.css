@@ -12,10 +12,10 @@
 .alert {
   margin: 0 0 16px;
   padding: 12px 16px;
-  border: 1px solid #f0c2c2;
-  border-radius: 8px;
-  background: #fdf0f0;
-  color: #8a1f1f;
+  border: 1px solid var(--danger-line);
+  border-radius: var(--radius);
+  background: var(--danger-wash);
+  color: var(--danger-ink);
 }
 
 @media (min-width: 768px) {

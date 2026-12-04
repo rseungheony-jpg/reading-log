@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  border-radius: 8px;
+  border-radius: var(--radius);
   color: inherit;
   text-decoration: none;
 }
@@ -13,11 +13,12 @@
 }
 
 .card:focus-visible {
-  outline: 2px solid #2f6f4f;
+  outline: 2px solid var(--cloth);
   outline-offset: 4px;
 }
 
 .title {
+  font-family: var(--font-book);
   /* 긴 제목은 두 줄까지만 보이고 나머지는 …로 줄인다 */
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -33,7 +34,7 @@
 .authors {
   margin: 0;
   overflow: hidden;
-  color: #6b6b6b;
+  color: var(--pencil);
   font-size: 0.85rem;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -41,7 +42,7 @@
 
 .rating {
   margin: 0;
-  color: #b5651d;
+  color: var(--foil-ink);
   font-size: 0.85rem;
   font-weight: 600;
 }

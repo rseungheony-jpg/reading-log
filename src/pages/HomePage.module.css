@@ -132,6 +132,10 @@
 }
 
 .quoteBook {
+  /* 글자 크기는 그대로 두고, 손가락으로 누르는 영역만 44px 이상으로 넓힌다 (PRD US-13) */
+  display: inline-block;
+  padding: 12px 14px;
+  margin: -12px -14px;
   color: var(--ink-soft);
   font-weight: 600;
 }

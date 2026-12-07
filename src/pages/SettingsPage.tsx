@@ -129,7 +129,7 @@ function SettingsPage() {
     setBackupMessage(
       saved
         ? `백업을 가져왔어요. 책 ${pending.data.books.length}권, 문장 ${pending.data.quotes.length}개예요.`
-        : '',
+        : '백업 내용을 화면에는 불러왔지만 브라우저에 저장하지 못했어요. 새로고침하면 사라질 수 있어요.',
     )
   }
 
@@ -268,7 +268,9 @@ function SettingsPage() {
           </p>
         )}
         <p className={styles.message} role="status">
-          {canSave ? backupMessage : ''}
+          {/* 파일 내려받기는 저장 실패와 상관없이 됐으므로 안내는 늘 보여 준다 */}
+          {backupMessage}
+          {backupMessage && saveFailed && ' 다만 브라우저에 저장하지 못해서, 새로고침하면 마지막 백업 날짜가 예전으로 돌아갈 수 있어요.'}
         </p>
       </section>
 
@@ -282,7 +284,11 @@ function SettingsPage() {
         {pending && (
           <>
             <p>
-              지금 기록(책 {data.books.length}권, 문장 {data.quotes.length}개)을 지우고, 백업
+              {/* 저장된 값이 깨져 있으면 화면에는 0권이지만, 실제로는 읽지 못한 원래 데이터가 지워진다 */}
+              {loadStatus === 'corrupt'
+                ? '읽지 못한 기존 저장 데이터를 지우고'
+                : `지금 기록(책 ${data.books.length}권, 문장 ${data.quotes.length}개)을 지우고`}
+              , 백업
               파일의 기록(책 {pending.data.books.length}권, 문장 {pending.data.quotes.length}개
               {toLocalDate(pending.exportedAt) ? `, ${toLocalDate(pending.exportedAt)} 백업` : ''})으로
               바꿔요.

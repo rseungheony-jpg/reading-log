@@ -123,3 +123,15 @@
   color: var(--cloth);
   font-weight: 600;
 }
+
+/* 장르 비율·태그 순위 묶음 */
+.part {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.partTitle {
+  margin: 0;
+  font-size: 1.125rem;
+}

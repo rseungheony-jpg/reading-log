@@ -1,5 +1,7 @@
-import type { Book } from '../types'
+import type { Book, Genre } from '../types'
+import { GENRES } from '../types'
 import { todayString } from './date'
+import { tagKey, uniqueTags } from './tags'
 
 // 통계 계산 모음 (PRD 6.5)
 // 통계에는 '다 읽음' 상태이고 완독일(finishedAt)이 있는 책만 들어간다.
@@ -80,4 +82,74 @@ export function validGoal(value: unknown): number | undefined {
     value <= GOAL_MAX
     ? value
     : undefined
+}
+
+/** 연도 선택의 "전체 기간" 값 (주소에는 ?year=all 로 남는다) */
+export const ALL_PERIOD = 'all'
+
+/** 고른 기간(연도 또는 전체 기간)에 다 읽은 책. 완독일이 있는 '다 읽음' 책만 (PRD 6.5) */
+export function finishedBooksInPeriod(books: Book[], period: string): Book[] {
+  if (period !== ALL_PERIOD) return finishedBooksInYear(books, period)
+  return books.filter((book) => book.status === 'finished' && Boolean(book.finishedAt))
+}
+
+/** 장르가 없는 책을 묶는 이름 (PRD 6.5) */
+export const NO_GENRE = '미분류'
+
+export interface GenreCount {
+  /** 장르 이름. 장르가 없으면 '미분류' */
+  genre: Genre | typeof NO_GENRE
+  count: number
+}
+
+/**
+ * 장르별 권수. 많은 순이고, 같으면 장르 목록(PRD US-06) 순서. '미분류'는 늘 맨 뒤.
+ * 0권인 장르는 넣지 않는다.
+ */
+export function genreCounts(books: Book[]): GenreCount[] {
+  const counts = new Map<GenreCount['genre'], number>()
+  for (const book of books) {
+    const genre = book.genre && GENRES.includes(book.genre) ? book.genre : NO_GENRE
+    counts.set(genre, (counts.get(genre) ?? 0) + 1)
+  }
+  const order = (genre: GenreCount['genre']) =>
+    genre === NO_GENRE ? GENRES.length : GENRES.indexOf(genre)
+  return [...counts.entries()]
+    .map(([genre, count]) => ({ genre, count }))
+    .sort((a, b) => {
+      if (a.genre === NO_GENRE || b.genre === NO_GENRE) return order(a.genre) - order(b.genre)
+      return b.count - a.count || order(a.genre) - order(b.genre)
+    })
+}
+
+export interface TagRank {
+  /** 순위. 권수가 같으면 같은 순위 (1, 2, 2, 4) */
+  rank: number
+  /** 처음 나온 모양 그대로의 태그 */
+  tag: string
+  /** 이 태그가 붙은 책 수 */
+  count: number
+}
+
+/**
+ * 많이 쓴 태그 순위 (PRD US-11, 기본 상위 10개). 태그가 붙은 책 수로 센다.
+ * 대소문자만 다른 태그는 하나로 묶는다. 권수가 같으면 가나다순.
+ */
+export function tagRanking(books: Book[], limit = 10): TagRank[] {
+  const counts = new Map<string, { tag: string; count: number }>()
+  for (const book of books) {
+    for (const tag of uniqueTags(book.tags)) {
+      const key = tagKey(tag)
+      const entry = counts.get(key)
+      if (entry) entry.count += 1
+      else counts.set(key, { tag, count: 1 })
+    }
+  }
+  const sorted = [...counts.values()].sort(
+    (a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'ko'),
+  )
+  return sorted.slice(0, limit).map((entry) => ({
+    ...entry,
+    rank: sorted.findIndex((other) => other.count === entry.count) + 1,
+  }))
 }

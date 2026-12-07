@@ -33,8 +33,11 @@ function BookCover({ title, coverUrl, width = 120 }: BookCoverProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
   const showImage = Boolean(coverUrl) && failedUrl !== coverUrl
   const cssWidth = width === 'fill' ? '100%' : width
-  // 기본 표지 글자 크기: 표지 너비에 맞춰 키운다 (꽉 채우는 경우는 보통 카드 크기라 15px)
-  const fontSize = width === 'fill' ? 15 : Math.max(12, width / 9)
+  // 기본 표지 글자 크기: 표지 너비에 맞춰 키운다 (꽉 채우는 경우는 보통 카드 크기라 15px).
+  // 목록 옆에 붙는 작은 표지는 글자를 더 작게 줄인다(최소 8px, 56px 표지 = 8px). 안쪽 여백·금박 테두리도
+  // 글자 크기(em) 기준이라 함께 줄어서, 작은 표지에서도 제목이 한두 글자씩 끊기지 않는다.
+  // 84px부터는 12px로 이어지고, 108px 이상은 너비에 맞춰 커진다 (표지가 커지는데 글자가 작아지는 구간 없음).
+  const fontSize = width === 'fill' ? 15 : Math.max(Math.min(12, width / 7), width / 9, 8)
 
   if (showImage) {
     return (

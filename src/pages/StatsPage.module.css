@@ -1,0 +1,125 @@
+.heading {
+  margin: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.yearLabel {
+  font-weight: 600;
+}
+
+.select {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+}
+
+.select:focus {
+  outline: 2px solid var(--cloth);
+  outline-offset: 1px;
+  border-color: var(--cloth);
+}
+
+/* 그래프와 목록은 너무 넓게 퍼지지 않게 (홈과 같은 폭) */
+.section {
+  max-width: 640px;
+  margin-top: 24px;
+}
+
+.summary {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.hint {
+  margin: 4px 0 12px;
+  color: var(--pencil);
+  font-size: 0.875rem;
+}
+
+.count {
+  color: var(--pencil);
+  font-weight: 400;
+}
+
+/* 고른 달의 책 목록 */
+.monthBooks {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.monthHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+
+.monthTitle {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.monthNav {
+  display: flex;
+  gap: 8px;
+}
+
+.monthNav button {
+  padding: 0 14px;
+}
+
+.monthNav button:disabled {
+  border-color: var(--line);
+  color: var(--pencil);
+  cursor: not-allowed;
+}
+
+/* 그 해에 다 읽은 책이 없을 때 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 24px 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-weight: 700;
+}
+
+.emptyText {
+  margin: 0;
+  color: var(--pencil);
+}
+
+.empty .emptyText {
+  margin-bottom: 4px;
+}
+
+/* 완독일 없는 책 안내 */
+.note {
+  margin: 24px 0 0;
+  color: var(--pencil);
+  font-size: 0.875rem;
+}
+
+.noteLink {
+  color: var(--cloth);
+  font-weight: 600;
+}

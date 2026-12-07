@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
-import BookCover from '../components/BookCover'
+import BookList from '../components/BookList'
 import { useData } from '../store/dataContext'
-import type { Book } from '../types'
 import { currentYear, finishedBooksInYear, goalPercent, validGoal } from '../utils/stats'
 import button from '../components/Button.module.css'
 import styles from './HomePage.module.css'
@@ -54,13 +53,10 @@ function HomePage() {
           </div>
         ) : (
           <>
-            <ul className={styles.readingList}>
-              {reading.slice(0, READING_LIMIT).map((book) => (
-                <li key={book.id}>
-                  <ReadingItem book={book} />
-                </li>
-              ))}
-            </ul>
+            <BookList
+              books={reading.slice(0, READING_LIMIT)}
+              details={(book) => (book.startedAt ? [`${book.startedAt}부터`] : [])}
+            />
             {reading.length > READING_LIMIT && (
               <Link to="/library?status=reading" className={styles.textLink}>
                 읽는 중인 책 {reading.length}권 모두 보기
@@ -147,22 +143,6 @@ function GoalProgress({ goal, done }: GoalProgressProps) {
         </p>
       )}
     </section>
-  )
-}
-
-/** 읽는 중인 책 한 줄: 작은 표지 · 제목 · 저자 · 시작일 */
-function ReadingItem({ book }: { book: Book }) {
-  return (
-    <Link to={`/books/${book.id}`} className={styles.readingItem}>
-      <BookCover title={book.title} coverUrl={book.coverUrl} width={56} />
-      <span className={styles.readingInfo}>
-        <span className={styles.readingTitle}>{book.title}</span>
-        {book.authors.length > 0 && (
-          <span className={styles.readingMeta}>{book.authors.join(', ')}</span>
-        )}
-        {book.startedAt && <span className={styles.readingMeta}>{book.startedAt}부터</span>}
-      </span>
-    </Link>
   )
 }
 

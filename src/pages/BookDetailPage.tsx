@@ -181,6 +181,10 @@ function BookDetailPage() {
                     {dateOrderError} 바로잡기 전까지 날짜는 저장되지 않아요.
                   </p>
                 )}
+                {/* PRD 6.5: 완독일이 없는 '다 읽음' 책은 통계에서 빠진다 */}
+                {book.status === 'finished' && !book.finishedAt && (
+                  <p className={styles.statsHint}>완독일을 입력하면 통계에 반영돼요.</p>
+                )}
               </dd>
             </div>
             <div className={`${styles.row} ${styles.controlRow}`}>

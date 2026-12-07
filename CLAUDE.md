@@ -12,6 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **수용 기준 점검 보고.** 마일스톤을 마치면 PRD의 해당 완료 기준·수용 기준(AC)을 하나씩 점검하고, 결과를 표로 보고한다 (항목 / 통과 여부 / 확인 방법).
 - **빌드 확인.** 작업 후 `npm run build`가 에러 없이 통과하는지 확인한다.
 - **커밋 메시지.** 한국어로, `M3: 직접 입력으로 책 추가`처럼 `마일스톤 번호: 마일스톤 이름` 형식으로 쓴다. 커밋은 사용자가 요청할 때만 한다.
+- **push는 허락받고.** GitHub에 올리면 Netlify 사이트(https://reading-log-6krj.netlify.app)가 자동으로 다시 배포된다. 그래서 push는 매번 사용자에게 묻고 허락받은 뒤에만 한다.
 - **쉬운 설명.** 사용자는 개발 초보자다. 무엇을, 왜 바꿨는지 전문 용어를 줄이고 쉬운 말로 설명한다.
 
 ## 명령어

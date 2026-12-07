@@ -90,6 +90,13 @@
   font-size: 0.875rem;
 }
 
+/* '다 읽음'인데 완독일이 없을 때: 통계에 들어가려면 완독일이 필요하다는 안내 */
+.statsHint {
+  margin: 4px 0 0;
+  color: var(--pencil);
+  font-size: 0.875rem;
+}
+
 /* 태그 칸은 남은 너비를 쓰되 너무 넓어지지 않게 */
 .row .tagCell {
   flex: 1;

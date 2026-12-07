@@ -22,6 +22,7 @@
   --cloth-wash: #e3ece6;
   --cloth-line: #c5d6cb;
   --on-cloth: #ffffff; /* 천 색 위의 글자 */
+  --cloth-muted: #6f9580; /* 그래프에서 고르지 않은 막대 (바탕 대비 3.1:1) */
 
   /* 금박: 별점과 가름끈에만 아껴 쓴다 */
   --foil: #c9a04a; /* 별 아이콘·가름끈 */

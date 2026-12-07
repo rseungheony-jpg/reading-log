@@ -20,6 +20,9 @@ export interface DataContextValue {
   deleteQuote: (id: string) => void
 
   updateSettings: (changes: Partial<Settings>) => void
+
+  /** 데이터 전체를 바꾼다 (백업 가져오기). 저장에 성공하면 true */
+  replaceData: (next: AppData) => boolean
 }
 
 export const DataContext = createContext<DataContextValue | null>(null)

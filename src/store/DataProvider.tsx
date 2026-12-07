@@ -13,7 +13,8 @@ function now(): string {
 function DataProvider({ children }: { children: ReactNode }) {
   // 앱 시작 시 한 번만 불러온다
   const [initial] = useState(loadData)
-  const loadStatus = initial.status
+  // 백업을 가져오면(replaceData) 'corrupt'에서 'ok'로 바뀔 수 있다
+  const [loadStatus, setLoadStatus] = useState(initial.status)
   const [data, setData] = useState<AppData>(
     initial.status === 'ok' ? initial.data : createEmptyData(),
   )
@@ -103,6 +104,16 @@ function DataProvider({ children }: { children: ReactNode }) {
     [commit],
   )
 
+  const replaceData = useCallback((next: AppData): boolean => {
+    // 백업 복원: 사용자가 확인한 뒤 전체를 바꾼다. 저장된 값이 깨져 있었어도 이제는 덮어쓴다.
+    latest.current = next
+    setData(next)
+    setLoadStatus('ok')
+    const saved = saveData(next)
+    setSaveFailed(!saved)
+    return saved
+  }, [])
+
   const value = useMemo<DataContextValue>(
     () => ({
       data,
@@ -115,8 +126,21 @@ function DataProvider({ children }: { children: ReactNode }) {
       updateQuote,
       deleteQuote,
       updateSettings,
+      replaceData,
     }),
-    [data, loadStatus, saveFailed, addBook, updateBook, deleteBook, addQuote, updateQuote, deleteQuote, updateSettings],
+    [
+      data,
+      loadStatus,
+      saveFailed,
+      addBook,
+      updateBook,
+      deleteBook,
+      addQuote,
+      updateQuote,
+      deleteQuote,
+      updateSettings,
+      replaceData,
+    ],
   )
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>

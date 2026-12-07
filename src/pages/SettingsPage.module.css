@@ -93,3 +93,20 @@ select.input {
 .message:empty {
   margin: 0;
 }
+
+/* 백업·복원 칸 */
+.backup {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.lastBackup {
+  margin: 0 0 16px;
+  font-weight: 600;
+}
+
+/* 실제 파일 고르기 칸은 숨기고 '가져오기' 버튼으로 연다 */
+.fileInput {
+  display: none;
+}

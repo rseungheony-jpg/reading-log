@@ -433,7 +433,7 @@ Book (1) ────< (여러 개) Quote      // 책 하나에 문장 여러 �
 - 주소: `https://www.googleapis.com/books/v1/volumes?q={검색어}&maxResults=20`
 - 사용하는 필드: `id`, `volumeInfo.title`, `authors`, `publisher`, `pageCount`, `industryIdentifiers`(ISBN), `imageLinks.thumbnail`(http → https로 변환)
 
-**배포**: 정적 사이트라 Vercel, Netlify, GitHub Pages 등에 무료로 올릴 수 있다. 이 프로젝트는 **Vercel**을 쓴다 (M11.5).
+**배포**: 정적 사이트라 Vercel, Netlify, GitHub Pages 등에 무료로 올릴 수 있다. 이 프로젝트는 **Netlify**를 쓴다 (M11.5). 처음에는 Vercel로 정했으나 사내 정책상 막혀 있어 변경.
 
 ---
 
@@ -455,7 +455,7 @@ Book (1) ────< (여러 개) Quote      // 책 하나에 문장 여러 �
 | **M9** 도서 검색                | Google Books 검색, 결과 선택 후 추가, 중복 확인, 오류 처리              | US-01 수용 기준 통과                         |
 | **M10** 장르·태그               | 장르 선택, 태그 입력·자동완성                                           | US-06 수용 기준 통과                         |
 | **M11** 책장 검색·필터·정렬     | 제목/저자 검색, 장르·태그 필터, 3가지 정렬                              | US-07 수용 기준 통과                         |
-| **M11.5** 배포                  | GitHub 저장소에 올리기, Vercel 연결, 새로고침 대비 설정(`vercel.json`)  | 아래 "M11.5 완료 기준" 통과                  |
+| **M11.5** 배포                  | GitHub 저장소에 올리기, Netlify 연결, 새로고침 대비 설정(`netlify.toml`)| 아래 "M11.5 완료 기준" 통과                  |
 | **M12** 연간 목표·홈            | 설정에서 목표 입력, 홈 대시보드(달성률·읽는 중·최근 문장)               | US-09 수용 기준 통과                         |
 | **M13** 월별 통계               | Recharts 설치, 연도 선택, 월별 막대그래프, 월별 책 목록                 | US-10 수용 기준 통과                         |
 | **M14** 장르·태그 분석          | 장르 원형 그래프, 태그 순위                                             | US-11 수용 기준 통과                         |
@@ -468,14 +468,14 @@ Book (1) ────< (여러 개) Quote      // 책 하나에 문장 여러 �
 
 실제 휴대폰·다른 컴퓨터에서 열어 볼 수 있도록, 서버 없이 정적 사이트로 인터넷에 올린다. 이후 단계(M12~M16)는 GitHub에 올릴 때마다 자동으로 다시 배포된다.
 
-- 호스팅: **Vercel** (무료, GitHub 저장소 연결 → 기본 브랜치(`master`)에 올리면 자동 배포)
-- 설정: `vercel.json`에 "어떤 주소로 들어와도 `index.html`을 보여 준다"는 규칙을 둔다. 앱은 화면 이동을 브라우저 안에서 처리하므로(React Router), 이 규칙이 없으면 `/library` 같은 주소에서 새로고침할 때 404가 뜬다.
+- 호스팅: **Netlify** (무료, GitHub 저장소 연결 → 기본 브랜치(`master`)에 올리면 자동 배포)
+- 설정: `netlify.toml`에 빌드 명령(`npm run build`)·결과 폴더(`dist`)와 "어떤 주소로 들어와도 `index.html`을 보여 준다"는 규칙을 둔다. 앱은 화면 이동을 브라우저 안에서 처리하므로(React Router), 이 규칙이 없으면 `/library` 같은 주소에서 새로고침할 때 404가 뜬다.
 
 완료 기준:
 
-- [ ] `npm run build`가 통과하고, `vercel.json`이 저장소에 있다.
+- [ ] `npm run build`가 통과하고, `netlify.toml`이 저장소에 있다.
 - [ ] 코드가 GitHub 저장소에 올라가 있다.
-- [ ] 배포 주소(`https://….vercel.app`)에서 홈·내 책장·통계·설정 화면이 모두 열린다.
+- [ ] 배포 주소(`https://….netlify.app`)에서 홈·내 책장·통계·설정 화면이 모두 열린다.
 - [ ] `/library`, `/books/아무ID` 같은 하위 주소에서 새로고침해도 404 없이 화면이 뜬다 (없는 책은 "책을 찾을 수 없음" 안내).
 - [ ] 배포 주소에서 책을 추가하고 새로고침해도 남아 있다 (localStorage).
 - [ ] 휴대폰에서 배포 주소로 열 수 있다.

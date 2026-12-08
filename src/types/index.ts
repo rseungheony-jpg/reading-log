@@ -16,6 +16,9 @@ export const READING_STATUSES: ReadingStatus[] = ['want', 'reading', 'finished']
 export type Genre =
   '소설' | '에세이' | '인문' | '사회' | '과학' | '경제·경영' | '자기계발' | '역사' | '예술' | '기타'
 
+/** 감상 최대 글자 수 (PRD US-04, DB 규칙과 같다) */
+export const REVIEW_MAX_LENGTH = 10_000
+
 /** 고를 수 있는 장르 목록 (PRD US-06 순서) */
 export const GENRES: Genre[] = [
   '소설',

@@ -107,9 +107,9 @@ select.input {
   font-weight: 600;
 }
 
-/* 가져오기 버튼 아래 안내 (가져오기는 D5에서 다시 연다) */
-.importHint {
-  margin-top: 8px;
+/* 실제 파일 고르기 칸은 숨기고 '가져오기' 버튼으로 연다 */
+.fileInput {
+  display: none;
 }
 
 /* 계정 칸 */

@@ -1,9 +1,19 @@
-import { useState } from 'react'
-import type { FormEvent } from 'react'
+import { useRef, useState } from 'react'
+import type { ChangeEvent, FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import ConfirmDialog from '../components/ConfirmDialog'
 import { useAuth } from '../store/authContext'
 import { useData } from '../store/dataContext'
-import { backupFileName, createBackup, downloadJson, toLocalDate } from '../utils/backup'
+import type { AppData } from '../types'
+import {
+  BACKUP_FORMAT_ERROR,
+  BACKUP_MAX_BYTES,
+  backupFileName,
+  createBackup,
+  downloadJson,
+  parseBackup,
+  toLocalDate,
+} from '../utils/backup'
 import { GOAL_MAX, GOAL_MIN, currentYear } from '../utils/stats'
 import button from '../components/Button.module.css'
 import styles from './SettingsPage.module.css'
@@ -17,7 +27,13 @@ function yearOptions(goals: Record<string, number>): string[] {
   return [...years].sort()
 }
 
-// 설정: 연도별 독서 목표 (PRD US-09) + 백업 내보내기 (PRD US-12, 가져오기는 D5에서 다시 연다) + 계정·로그아웃 (PRD US-14)
+/** 가져오기를 확인받는 동안 잠시 들고 있는 백업 내용 */
+interface PendingImport {
+  data: AppData
+  exportedAt: string
+}
+
+// 설정: 연도별 독서 목표 (PRD US-09) + 백업 내보내기·가져오기 (PRD US-12, US-16) + 계정·로그아웃 (PRD US-14)
 function SettingsPage() {
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
@@ -36,10 +52,10 @@ function SettingsPage() {
     else navigate('/login', { replace: true })
   }
 
-  const { data, saveFailed, saving, updateSettings } = useData()
+  const { data, saveFailed, saving, updateSettings, replaceAll } = useData()
   const goals = data.settings.yearlyGoals
 
-  // 입력칸은 화면이 열릴 때, 연도를 바꿀 때만 저장된 목표로 채운다.
+  // 입력칸은 화면이 열릴 때, 연도를 바꿀 때, 백업을 가져왔을 때만 저장된 목표로 채운다.
   const [year, setYear] = useState(currentYear)
   const savedGoal = goals[year]
   const [text, setText] = useState(savedGoal === undefined ? '' : String(savedGoal))
@@ -62,14 +78,18 @@ function SettingsPage() {
   const error = text === '' || goal < GOAL_MIN || goal > GOAL_MAX ? GOAL_ERROR : ''
   const showError = submitted && error !== ''
 
-  // 백업 (가져오기는 D5에서 DB 기준으로 다시 연다)
+  // 백업·복원 (내보내기는 계정 기록으로 파일을 만들고, 가져오기는 계정 기록을 파일 내용으로 바꾼다)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const [pending, setPending] = useState<PendingImport | null>(null)
+  const [importing, setImporting] = useState(false)
+  const [backupError, setBackupError] = useState('')
   const [backupMessage, setBackupMessage] = useState('')
   const lastBackup = toLocalDate(data.settings.lastBackupAt)
   const canSave = !saveFailed
 
-  function changeYear(nextYear: string) {
+  function changeYear(nextYear: string, nextGoals = goals) {
     setYear(nextYear)
-    const saved = goals[nextYear]
+    const saved = nextGoals[nextYear]
     setText(saved === undefined ? '' : String(saved))
     setSubmitted(false)
     setMessage('')
@@ -99,7 +119,55 @@ function SettingsPage() {
     const exportedAt = new Date().toISOString()
     downloadJson(backupFileName(), createBackup(data, exportedAt))
     updateSettings({ lastBackupAt: exportedAt })
+    setBackupError('')
     setBackupMessage('백업 파일을 내려받았어요. 안전한 곳에 보관해 주세요.')
+  }
+
+  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.target
+    const file = input.files?.[0]
+    // 같은 파일을 다시 골라도 알아챌 수 있게 비워 둔다
+    input.value = ''
+    if (!file) return
+    setBackupMessage('')
+
+    if (file.size > BACKUP_MAX_BYTES) {
+      setBackupError(BACKUP_FORMAT_ERROR)
+      return
+    }
+    let content: string
+    try {
+      content = await file.text()
+    } catch {
+      setBackupError('파일을 읽지 못했어요. 다시 골라 주세요. 기존 기록은 그대로예요.')
+      return
+    }
+    const result = parseBackup(content)
+    if (!result.ok) {
+      setBackupError(result.error)
+      return
+    }
+    setBackupError('')
+    setPending({ data: result.data, exportedAt: result.exportedAt })
+  }
+
+  async function handleRestore() {
+    if (!pending || importing) return
+    setImporting(true)
+    const result = await replaceAll(pending.data, false)
+    setImporting(false)
+    setPending(null)
+    if (result.status === 'ok') {
+      // 목표 입력칸도 가져온 기록으로 다시 채운다
+      changeYear(year, pending.data.settings.yearlyGoals)
+      setBackupError('')
+      setBackupMessage(`백업을 가져왔어요. 책 ${result.books}권, 문장 ${result.quotes}개예요.`)
+    } else {
+      // 시간 초과처럼 결과를 모를 때도 있어서, 지금 화면은 계정 기록을 다시 불러온 것이라고 알린다
+      setBackupError(
+        '백업을 가져오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요. 지금 화면은 계정에 저장된 기록이에요.',
+      )
+    }
   }
 
   return (
@@ -205,15 +273,27 @@ function SettingsPage() {
           <button
             type="button"
             className={button.secondary}
-            disabled
-            aria-describedby="import-hint"
+            onClick={() => fileInput.current?.click()}
+            disabled={importing}
           >
-            가져오기
+            {importing ? '가져오는 중…' : '가져오기'}
           </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".json,application/json"
+            className={styles.fileInput}
+            onChange={handleFileChange}
+            tabIndex={-1}
+            aria-hidden="true"
+          />
         </div>
-        <p id="import-hint" className={`${styles.hint} ${styles.importHint}`}>
-          백업 파일 가져오기는 다음 업데이트에서 계정 저장 방식에 맞춰 다시 열려요.
-        </p>
+
+        {backupError && (
+          <p className={styles.error} role="alert">
+            {backupError}
+          </p>
+        )}
 
         <p className={styles.message} role="status">
           {/* 파일 내려받기는 저장 실패와 상관없이 됐으므로 안내는 늘 보여 준다 */}
@@ -249,6 +329,27 @@ function SettingsPage() {
           </p>
         )}
       </section>
+
+      <ConfirmDialog
+        open={pending !== null}
+        title="백업으로 바꿀까요?"
+        confirmLabel={importing ? '바꾸는 중…' : '복원하기'}
+        busy={importing}
+        onConfirm={handleRestore}
+        onCancel={() => setPending(null)}
+      >
+        {pending && (
+          <>
+            <p>
+              계정의 지금 기록(책 {data.books.length}권, 문장 {data.quotes.length}개)을 지우고, 백업
+              파일의 기록(책 {pending.data.books.length}권, 문장 {pending.data.quotes.length}개
+              {toLocalDate(pending.exportedAt) ? `, ${toLocalDate(pending.exportedAt)} 백업` : ''})으로
+              바꿔요.
+            </p>
+            <p>다른 기기에서도 바뀐 기록이 보여요. 바꾼 뒤에는 지금 기록을 되돌릴 수 없어요.</p>
+          </>
+        )}
+      </ConfirmDialog>
     </>
   )
 }

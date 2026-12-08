@@ -225,6 +225,68 @@ try {
   const remove = await a.client.from('books').delete().eq('id', book.id)
   const orphan = await a.client.from('quotes').select('id').eq('id', quote.id)
   check(!remove.error && orphan.data?.length === 0, '책을 지우면 그 책의 문장도 함께 지워져요')
+
+  // ---- 내 기록 통째로 바꾸기 (supabase/replace_data.sql, D5) ----
+  // 주의: 이 기능은 계정의 기록 "전체"를 바꾼다. 그래서 검사용 계정(RLS_TEST_A/B)에는 검사용 기록만 두어야 한다.
+  const rpcBook = (title) => ({
+    id: crypto.randomUUID(),
+    title: `${MARK} ${title}`,
+    authors: ['검사'],
+    source: 'manual',
+    status: 'want',
+    tags: [],
+  })
+  const replace = (client, books, quotes, onlyIfEmpty) =>
+    client.rpc('replace_my_data', {
+      new_books: books,
+      new_quotes: quotes,
+      new_settings: { yearly_goals: { 2026: 12 } },
+      only_if_empty: onlyIfEmpty,
+    })
+  const countBooks = async (client) => (await client.from('books').select('id')).data?.length
+
+  const anonReplace = await replace(anon, [rpcBook('익명')], [], false)
+  check(
+    Boolean(anonReplace.error),
+    '로그인하지 않으면 기록 바꾸기를 쓸 수 없어요',
+    '실행돼 버렸어요',
+  )
+
+  // B의 책 하나를 만들어 두고, A가 바꿔도 B의 책은 그대로인지 본다
+  const bBook = rpcBook('B의 책')
+  await b.client.from('books').insert(bBook)
+
+  const aBook = rpcBook('바꾼 뒤 A의 책')
+  const aQuote = { id: crypto.randomUUID(), book_id: aBook.id, text: `${MARK} 문장` }
+  const aReplace = await replace(a.client, [aBook], [aQuote], false)
+  check(
+    !aReplace.error && aReplace.data?.books === 1 && aReplace.data?.quotes === 1,
+    'A가 자기 기록을 백업 내용으로 바꿀 수 있어요 (책 1권, 문장 1개)',
+    aReplace.error?.message ?? JSON.stringify(aReplace.data),
+  )
+  const bStill = await b.client.from('books').select('id').eq('id', bBook.id)
+  check(bStill.data?.length === 1, 'A가 기록을 바꿔도 B의 기록은 그대로예요')
+
+  const notEmpty = await replace(a.client, [rpcBook('올리면 안 되는 책')], [], true)
+  check(
+    notEmpty.error?.message === 'account_not_empty' && (await countBooks(a.client)) === 1,
+    '계정에 기록이 있으면 "비어 있을 때만 올리기"는 거절돼요',
+    notEmpty.error?.message ?? '올려져 버렸어요',
+  )
+
+  // 남(B)의 책에 문장을 붙이려 하면 전체가 실패하고, A의 기록은 하나도 안 바뀐다
+  const badReplace = await replace(
+    a.client,
+    [rpcBook('실패해야 하는 책')],
+    [{ id: crypto.randomUUID(), book_id: bBook.id, text: `${MARK} 남의 책 문장` }],
+    false,
+  )
+  const aAfterBad = await a.client.from('books').select('id').eq('id', aBook.id)
+  check(
+    Boolean(badReplace.error) && aAfterBad.data?.length === 1 && (await countBooks(a.client)) === 1,
+    '중간에 하나라도 틀리면 아무것도 바뀌지 않아요 (남의 책에 문장 붙이기 포함)',
+    badReplace.error ? 'A의 기록이 바뀌었어요' : '실행돼 버렸어요',
+  )
 } finally {
   await cleanUp(a.client, a.userId)
   await cleanUp(b.client, b.userId)

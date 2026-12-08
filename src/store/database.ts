@@ -295,3 +295,44 @@ export async function saveSettingsRow(userId: string, changes: Partial<Settings>
       .abortSignal(AbortSignal.timeout(TIMEOUT_MS)),
   )
 }
+
+// ---------------------------------------------------------------------
+// 통째로 바꾸기 (PRD US-16) — supabase/replace_data.sql의 replace_my_data
+// ---------------------------------------------------------------------
+
+/** 계정이 비어 있지 않아서 브라우저 기록을 올리지 않았을 때 */
+export class AccountNotEmptyError extends Error {}
+
+/** 기록이 많을 수 있어서 보통 저장보다 오래 기다린다 */
+const REPLACE_TIMEOUT_MS = 60_000
+
+/**
+ * 내 계정의 기록 전체를 data로 바꾼다. 한 번에 처리돼서, 실패하면 아무것도 바뀌지 않는다.
+ * onlyIfEmpty면 계정이 비어 있을 때만 바꾼다 (아니면 AccountNotEmptyError).
+ * 실제로 들어간 책·문장 수를 돌려준다.
+ */
+export async function replaceMyData(
+  data: AppData,
+  onlyIfEmpty: boolean,
+): Promise<{ books: number; quotes: number }> {
+  const { data: counts, error } = await getSupabase()
+    .rpc('replace_my_data', {
+      new_books: data.books.map((book) => ({ id: book.id, ...toRow<Book>(book, BOOK_COLUMNS) })),
+      new_quotes: data.quotes.map((quote) => ({
+        id: quote.id,
+        ...toRow<Quote>(quote, QUOTE_COLUMNS),
+      })),
+      new_settings: {
+        yearly_goals: data.settings.yearlyGoals,
+        last_backup_at: data.settings.lastBackupAt ?? null,
+      },
+      only_if_empty: onlyIfEmpty,
+    })
+    .abortSignal(AbortSignal.timeout(REPLACE_TIMEOUT_MS))
+  if (error) {
+    if (error.message === 'account_not_empty') throw new AccountNotEmptyError(error.message)
+    throw error
+  }
+  const result = counts as { books: number; quotes: number }
+  return { books: Number(result.books), quotes: Number(result.quotes) }
+}

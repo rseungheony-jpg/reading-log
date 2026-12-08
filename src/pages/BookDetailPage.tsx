@@ -9,6 +9,7 @@ import StatusSelector from '../components/StatusSelector'
 import GenreSelect from '../components/GenreSelect'
 import TagInput from '../components/TagInput'
 import { useData } from '../store/dataContext'
+import { REVIEW_MAX_LENGTH } from '../types'
 import type { ReadingStatus } from '../types'
 import {
   getDateInputError,
@@ -33,9 +34,6 @@ interface PendingDates {
 }
 
 const NOT_INCOMPLETE: Record<DateField, boolean> = { startedAt: false, finishedAt: false }
-
-/** 감상 최대 글자 수 (PRD US-04) */
-const REVIEW_MAX_LENGTH = 10_000
 
 /** 감상 입력이 이만큼(밀리초) 멈추면 저장한다 */
 const REVIEW_SAVE_DELAY_MS = 1000

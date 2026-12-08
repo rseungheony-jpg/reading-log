@@ -37,6 +37,14 @@
   color: var(--danger);
 }
 
+.secondary:disabled,
+.danger:disabled {
+  border-color: var(--line);
+  background: var(--wash);
+  color: var(--pencil);
+  cursor: not-allowed;
+}
+
 /* 확인 창의 '삭제'처럼 되돌릴 수 없는 동작을 실제로 실행하는 버튼 */
 .dangerSolid {
   composes: danger;

@@ -3,18 +3,21 @@ import type { ReactNode } from 'react'
 import type { AppData, Book, NewBook, NewQuote, Quote, Settings } from '../types'
 import { createEmptyData } from './storage'
 import { useAuth } from './authContext'
+import { withNewIds } from '../utils/backup'
 import {
+  AccountNotEmptyError,
   deleteBookRow,
   deleteQuoteRow,
   fetchAppData,
   insertBook,
   insertQuote,
+  replaceMyData,
   saveSettingsRow,
   updateBookRow,
   updateQuoteRow,
 } from './database'
 import { DataContext } from './dataContext'
-import type { DataContextValue, LoadStatus } from './dataContext'
+import type { DataContextValue, LoadStatus, ReplaceResult } from './dataContext'
 
 function now(): string {
   return new Date().toISOString()
@@ -237,6 +240,49 @@ function DataProvider({ children }: { children: ReactNode }) {
     [change],
   )
 
+  const replaceAll = useCallback(
+    (next: AppData, onlyIfEmpty: boolean) =>
+      new Promise<ReplaceResult>((resolve) => {
+        const current = session.current
+        // 앞에 줄 선 저장이 모두 끝난 뒤에 바꾼다.
+        // 바꾸는 동안은 "저장 중"으로 보여서 창 닫기 경고·로그아웃 잠금이 걸린다.
+        const marker: PendingChange = { apply: (prev) => prev }
+        pending.current = [...pending.current, marker]
+        show()
+        enqueue(async () => {
+          let result: ReplaceResult = { status: 'failed' }
+          let replaced: AppData | null = null
+          if (current === session.current) {
+            try {
+              const data = withNewIds(next)
+              const counts = await replaceMyData(data, onlyIfEmpty)
+              replaced = data
+              result = { status: 'ok', ...counts }
+            } catch (error) {
+              if (error instanceof AccountNotEmptyError) result = { status: 'notEmpty' }
+              // 실패해도(시간 초과 등) 서버에서는 바뀌었을 수 있다.
+              // 화면을 실제 계정 기록에 맞추려고, 화면을 가리지 않은 채 다시 불러온다.
+              try {
+                const loaded = await fetchAppData()
+                if (current === session.current) replaced = loaded
+              } catch {
+                // 다시 불러오기도 실패하면 지금 화면을 그대로 둔다
+              }
+            }
+          }
+          if (current === session.current) {
+            pending.current = pending.current.filter((item) => item !== marker)
+            if (replaced) saved.current = replaced
+            // 계정 기록 전체를 새로 맞췄으므로, 예전 저장 실패 안내는 지운다
+            if (result.status === 'ok') setSaveFailed(false)
+            show()
+          }
+          resolve(result)
+        })
+      }),
+    [enqueue, show],
+  )
+
   const value = useMemo<DataContextValue>(
     () => ({
       data,
@@ -252,6 +298,7 @@ function DataProvider({ children }: { children: ReactNode }) {
       updateQuote,
       deleteQuote,
       updateSettings,
+      replaceAll,
     }),
     [
       data,
@@ -267,6 +314,7 @@ function DataProvider({ children }: { children: ReactNode }) {
       updateQuote,
       deleteQuote,
       updateSettings,
+      replaceAll,
     ],
   )
 

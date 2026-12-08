@@ -1,4 +1,4 @@
-import { GENRES, READING_STATUSES } from '../types'
+import { GENRES, READING_STATUSES, REVIEW_MAX_LENGTH } from '../types'
 import type { AppData, Book, Genre, Quote, ReadingStatus, Settings } from '../types'
 import { isDateString, todayString } from './date'
 import { validGoal } from './stats'
@@ -127,6 +127,12 @@ function optionalCoverUrl(value: unknown): string | undefined {
   return /^(https?:\/\/|data:image\/)/i.test(result) ? result : undefined
 }
 
+/** 감상: 10,000자까지 (PRD US-04, DB 규칙과 같다) */
+function optionalReview(value: unknown): string | undefined {
+  const result = optionalText(value)
+  return result !== undefined && result.length > REVIEW_MAX_LENGTH ? fail() : result
+}
+
 function toBook(value: unknown): Book {
   const raw = object(value)
   return {
@@ -141,7 +147,7 @@ function toBook(value: unknown): Book {
     googleBooksId: optionalText(raw.googleBooksId),
     status: oneOf<ReadingStatus>(raw.status, READING_STATUSES),
     rating: optionalInteger(raw.rating, 1, 5),
-    review: optionalText(raw.review),
+    review: optionalReview(raw.review),
     genre: raw.genre === undefined ? undefined : oneOf<Genre>(raw.genre, GENRES),
     tags: textList(raw.tags),
     startedAt: optionalDate(raw.startedAt),
@@ -167,7 +173,7 @@ function toQuote(value: unknown, bookIds: Set<string>): Quote {
   }
 }
 
-function toSettings(value: unknown, exportedAt: string): Settings {
+function toSettings(value: unknown, lastBackupAt: string | undefined): Settings {
   const raw = object(value)
   const yearlyGoals: Record<string, number> = {}
   for (const [year, goal] of Object.entries(object(raw.yearlyGoals))) {
@@ -175,13 +181,68 @@ function toSettings(value: unknown, exportedAt: string): Settings {
     if (!/^\d{4}$/.test(year)) fail()
     yearlyGoals[year] = validGoal(goal) ?? fail()
   }
-  // 복원한 데이터는 이 백업 파일을 만든 때의 기록이므로, 마지막 백업은 그 시각으로 둔다
-  return { yearlyGoals, lastBackupAt: exportedAt }
+  return lastBackupAt === undefined ? { yearlyGoals } : { yearlyGoals, lastBackupAt }
 }
 
 /** 같은 id가 두 번 나오면 안 된다 (책을 고르거나 지울 때 엉뚱한 것이 바뀐다) */
 function assertUniqueIds(items: { id: string }[]): void {
   if (new Set(items.map((item) => item.id)).size !== items.length) fail()
+}
+
+/** 책·문장·설정을 하나씩 검사해서 앱이 아는 칸만으로 새로 만든다 */
+function toAppData(raw: Fields, lastBackupAt: string | undefined): AppData {
+  if (raw.schemaVersion !== 1) fail()
+  if (!Array.isArray(raw.books) || !Array.isArray(raw.quotes)) fail()
+  const books = raw.books.map(toBook)
+  assertUniqueIds(books)
+  const bookIds = new Set(books.map((book) => book.id))
+  const quotes = raw.quotes.map((quote) => toQuote(quote, bookIds))
+  assertUniqueIds(quotes)
+  const settings = toSettings(raw.settings, lastBackupAt)
+  return { schemaVersion: 1, books, quotes, settings }
+}
+
+/**
+ * 이 브라우저(localStorage)에 남은 예전 기록을 백업 파일과 같은 규칙으로 검사한다 (PRD US-16).
+ * 계정으로 올릴 수 없는 모양이면 null.
+ */
+export function checkBrowserData(value: AppData): AppData | null {
+  try {
+    const raw = object(value)
+    const settings = object(raw.settings)
+    const lastBackupAt =
+      settings.lastBackupAt === undefined ? undefined : time(settings.lastBackupAt)
+    return toAppData(raw, lastBackupAt)
+  } catch (error) {
+    if (error instanceof InvalidBackup) return null
+    throw error
+  }
+}
+
+/** 기록이 하나라도 있는지 (책·문장·목표 중 하나) */
+export function hasRecords(data: AppData): boolean {
+  return (
+    data.books.length > 0 ||
+    data.quotes.length > 0 ||
+    Object.keys(data.settings.yearlyGoals).length > 0
+  )
+}
+
+/**
+ * 책·문장에 새 ID를 붙인다 (문장이 가리키는 책도 함께 바꾼다).
+ * 같은 기록을 다른 계정으로 올리거나 같은 백업을 여러 번 가져와도 ID가 겹치지 않게 한다.
+ */
+export function withNewIds(data: AppData): AppData {
+  const bookIds = new Map(data.books.map((book) => [book.id, crypto.randomUUID()]))
+  return {
+    ...data,
+    books: data.books.map((book) => ({ ...book, id: bookIds.get(book.id) as string })),
+    quotes: data.quotes.map((quote) => ({
+      ...quote,
+      id: crypto.randomUUID(),
+      bookId: bookIds.get(quote.bookId) as string,
+    })),
+  }
 }
 
 /** 검사를 통과한 백업 파일 */
@@ -195,16 +256,9 @@ export const BACKUP_FORMAT_ERROR =
 export function parseBackup(content: string): ParseBackupResult {
   try {
     const raw = object(JSON.parse(content))
-    if (raw.schemaVersion !== 1) fail()
     const exportedAt = time(raw.exportedAt)
-    if (!Array.isArray(raw.books) || !Array.isArray(raw.quotes)) fail()
-    const books = raw.books.map(toBook)
-    assertUniqueIds(books)
-    const bookIds = new Set(books.map((book) => book.id))
-    const quotes = raw.quotes.map((quote) => toQuote(quote, bookIds))
-    assertUniqueIds(quotes)
-    const settings = toSettings(raw.settings, exportedAt)
-    return { ok: true, exportedAt, data: { schemaVersion: 1, books, quotes, settings } }
+    // 복원한 데이터는 이 백업 파일을 만든 때의 기록이므로, 마지막 백업은 그 시각으로 둔다
+    return { ok: true, exportedAt, data: toAppData(raw, exportedAt) }
   } catch (error) {
     // JSON이 아닌 파일(SyntaxError)과 형식이 틀린 파일(InvalidBackup)은 같은 안내를 한다
     if (error instanceof SyntaxError || error instanceof InvalidBackup) {

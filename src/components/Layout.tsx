@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import NavMenu from './NavMenu'
+import UploadPrompt from './UploadPrompt'
 import { useData } from '../store/dataContext'
 import button from './Button.module.css'
 import styles from './Layout.module.css'
@@ -53,7 +54,15 @@ function Layout() {
           </div>
         )}
         {/* 다 불러오기 전에는 화면을 그리지 않는다 (빈 책장이나 "책을 찾을 수 없어요"가 잠깐 보이지 않게) */}
-        {loadStatus === 'ok' ? <Outlet /> : <LoadNotice />}
+        {loadStatus === 'ok' ? (
+          <>
+            {/* 계정이 비어 있고 이 브라우저에 예전 기록이 있으면 올릴지 묻는다 (PRD US-16) */}
+            <UploadPrompt />
+            <Outlet />
+          </>
+        ) : (
+          <LoadNotice />
+        )}
       </main>
     </div>
   )

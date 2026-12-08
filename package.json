@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "check:supabase": "node --use-system-ca --env-file=.env.local scripts/check-supabase.mjs"
+    "check:supabase": "node --use-system-ca --env-file=.env.local scripts/check-supabase.mjs",
+    "check:rls": "node --use-system-ca --env-file=.env.local scripts/check-rls.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",

@@ -1,0 +1,6 @@
+/* 앱을 막 열었을 때 로그인 상태를 확인하는 아주 짧은 동안 */
+.checking {
+  margin: 0;
+  padding: 24px;
+  color: var(--pencil);
+}

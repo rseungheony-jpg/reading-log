@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import ConfirmDialog from '../components/ConfirmDialog'
+import { useAuth } from '../store/authContext'
 import { useData } from '../store/dataContext'
 import type { AppData } from '../types'
 import {
@@ -31,8 +33,23 @@ interface PendingImport {
   exportedAt: string
 }
 
-// 설정: 연도별 독서 목표 (PRD US-09) + 백업 내보내기·가져오기 (PRD US-12)
+// 설정: 연도별 독서 목표 (PRD US-09) + 백업 내보내기·가져오기 (PRD US-12) + 계정·로그아웃 (PRD US-14)
 function SettingsPage() {
+  const { user, signOut } = useAuth()
+  const navigate = useNavigate()
+  const [signingOut, setSigningOut] = useState(false)
+  const [signOutError, setSignOutError] = useState('')
+
+  async function handleSignOut() {
+    setSigningOut(true)
+    setSignOutError('')
+    const problem = await signOut()
+    setSigningOut(false)
+    if (problem) setSignOutError(problem)
+    // 로그아웃하면 로그인 화면으로 (다시 로그인하면 홈부터)
+    else navigate('/login', { replace: true })
+  }
+
   const { data, loadStatus, saveFailed, updateSettings, replaceData } = useData()
   const goals = data.settings.yearlyGoals
 
@@ -272,6 +289,28 @@ function SettingsPage() {
           {backupMessage}
           {backupMessage && saveFailed && ' 다만 브라우저에 저장하지 못해서, 새로고침하면 마지막 백업 날짜가 예전으로 돌아갈 수 있어요.'}
         </p>
+      </section>
+
+      <section className={`${styles.section} ${styles.account}`} aria-labelledby="account-heading">
+        <h2 id="account-heading" className={styles.sectionTitle}>
+          계정
+        </h2>
+        <p className={styles.lead}>
+          로그인한 이메일: <strong className={styles.email}>{user?.email}</strong>
+        </p>
+        <button
+          type="button"
+          className={button.secondary}
+          onClick={handleSignOut}
+          disabled={signingOut}
+        >
+          {signingOut ? '로그아웃하는 중…' : '로그아웃'}
+        </button>
+        {signOutError && (
+          <p className={`${styles.error} ${styles.accountError}`} role="alert">
+            {signOutError}
+          </p>
+        )}
       </section>
 
       <ConfirmDialog

@@ -1,0 +1,138 @@
+/* 로그인·가입 화면: 메뉴 없이 가운데에 상자 하나 */
+.page {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 48px 16px;
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  padding: 28px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.brand {
+  margin: 0 0 8px;
+  color: var(--cloth);
+  font-family: var(--font-book);
+  font-weight: 700;
+}
+
+.heading {
+  margin: 0 0 4px;
+}
+
+.lead {
+  margin: 0 0 24px;
+  color: var(--pencil);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.input {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+}
+
+.input:focus {
+  outline: 2px solid var(--cloth);
+  outline-offset: 1px;
+  border-color: var(--cloth);
+}
+
+.input:disabled {
+  background: var(--wash);
+}
+
+.hint,
+.error {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.hint {
+  color: var(--pencil);
+}
+
+.error {
+  color: var(--danger);
+}
+
+.notice {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--cloth-wash);
+  color: var(--cloth);
+  font-weight: 600;
+}
+
+/* 안내가 없을 때는 자리를 차지하지 않는다 (화면 읽기 프로그램이 새 안내를 읽도록 칸은 남겨 둔다) */
+.error:empty,
+.notice:empty {
+  display: block;
+  margin: -16px 0 0;
+  padding: 0;
+}
+
+.submit {
+  width: 100%;
+}
+
+.switch {
+  margin: 20px 0 0;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* 글자처럼 보이는 버튼. 누르는 영역은 44px 이상 */
+.switchButton {
+  display: inline-block;
+  min-height: 44px;
+  padding: 0 8px;
+  border: none;
+  background: none;
+  color: var(--cloth);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.switchButton:focus-visible {
+  outline: 2px solid var(--cloth);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .page {
+    align-items: center;
+    padding: 32px;
+  }
+
+  .card {
+    padding: 36px 32px;
+  }
+}

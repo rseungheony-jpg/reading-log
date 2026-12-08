@@ -1,6 +1,8 @@
 import { Suspense, lazy } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import RequireAuth from './components/RequireAuth'
+import LoginPage from './pages/LoginPage'
 import HomePage from './pages/HomePage'
 import LibraryPage from './pages/LibraryPage'
 import AddBookPage from './pages/AddBookPage'
@@ -25,21 +27,25 @@ const StatsPage = lazy(() => import('./pages/StatsPage').catch(() => ({ default:
 function App() {
   return (
     <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/library" element={<LibraryPage />} />
-        <Route path="/add" element={<AddBookPage />} />
-        <Route path="/books/:id" element={<BookDetailPage />} />
-        <Route path="/books/:id/edit" element={<BookEditPage />} />
-        <Route
-          path="/stats"
-          element={
-            <Suspense fallback={<p>통계를 불러오는 중이에요…</p>}>
-              <StatsPage />
-            </Suspense>
-          }
-        />
-        <Route path="/settings" element={<SettingsPage />} />
+      <Route path="/login" element={<LoginPage />} />
+      {/* 아래 화면은 로그인해야 볼 수 있다 (PRD US-14) */}
+      <Route element={<RequireAuth />}>
+        <Route element={<Layout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/library" element={<LibraryPage />} />
+          <Route path="/add" element={<AddBookPage />} />
+          <Route path="/books/:id" element={<BookDetailPage />} />
+          <Route path="/books/:id/edit" element={<BookEditPage />} />
+          <Route
+            path="/stats"
+            element={
+              <Suspense fallback={<p>통계를 불러오는 중이에요…</p>}>
+                <StatsPage />
+              </Suspense>
+            }
+          />
+          <Route path="/settings" element={<SettingsPage />} />
+        </Route>
       </Route>
     </Routes>
   )

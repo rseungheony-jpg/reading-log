@@ -1,19 +1,9 @@
-import { useRef, useState } from 'react'
-import type { ChangeEvent, FormEvent } from 'react'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import ConfirmDialog from '../components/ConfirmDialog'
 import { useAuth } from '../store/authContext'
 import { useData } from '../store/dataContext'
-import type { AppData } from '../types'
-import {
-  BACKUP_FORMAT_ERROR,
-  BACKUP_MAX_BYTES,
-  backupFileName,
-  createBackup,
-  downloadJson,
-  parseBackup,
-  toLocalDate,
-} from '../utils/backup'
+import { backupFileName, createBackup, downloadJson, toLocalDate } from '../utils/backup'
 import { GOAL_MAX, GOAL_MIN, currentYear } from '../utils/stats'
 import button from '../components/Button.module.css'
 import styles from './SettingsPage.module.css'
@@ -27,13 +17,7 @@ function yearOptions(goals: Record<string, number>): string[] {
   return [...years].sort()
 }
 
-/** 가져오기를 확인받는 동안 잠시 들고 있는 백업 내용 */
-interface PendingImport {
-  data: AppData
-  exportedAt: string
-}
-
-// 설정: 연도별 독서 목표 (PRD US-09) + 백업 내보내기·가져오기 (PRD US-12) + 계정·로그아웃 (PRD US-14)
+// 설정: 연도별 독서 목표 (PRD US-09) + 백업 내보내기 (PRD US-12, 가져오기는 D5에서 다시 연다) + 계정·로그아웃 (PRD US-14)
 function SettingsPage() {
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
@@ -41,6 +25,8 @@ function SettingsPage() {
   const [signOutError, setSignOutError] = useState('')
 
   async function handleSignOut() {
+    // 저장 중에 로그아웃하면 그 변경이 계정에 저장되지 않으므로 기다린다
+    if (saving) return
     setSigningOut(true)
     setSignOutError('')
     const problem = await signOut()
@@ -50,10 +36,10 @@ function SettingsPage() {
     else navigate('/login', { replace: true })
   }
 
-  const { data, loadStatus, saveFailed, updateSettings, replaceData } = useData()
+  const { data, saveFailed, saving, updateSettings } = useData()
   const goals = data.settings.yearlyGoals
 
-  // 입력칸은 화면이 열릴 때, 연도를 바꿀 때, 백업을 가져왔을 때만 저장된 목표로 채운다.
+  // 입력칸은 화면이 열릴 때, 연도를 바꿀 때만 저장된 목표로 채운다.
   const [year, setYear] = useState(currentYear)
   const savedGoal = goals[year]
   const [text, setText] = useState(savedGoal === undefined ? '' : String(savedGoal))
@@ -61,21 +47,29 @@ function SettingsPage() {
   const [submitted, setSubmitted] = useState(false)
   const [message, setMessage] = useState('')
 
+  // 저장에 실패하면 "저장했어요" 안내를 지우고, 입력칸도 실제 저장된 목표로 되돌린다 (PRD US-15)
+  const [shownFailure, setShownFailure] = useState(saveFailed)
+  if (shownFailure !== saveFailed) {
+    setShownFailure(saveFailed)
+    if (saveFailed) {
+      setMessage('')
+      setText(savedGoal === undefined ? '' : String(savedGoal))
+      setSubmitted(false)
+    }
+  }
+
   const goal = Number(text)
   const error = text === '' || goal < GOAL_MIN || goal > GOAL_MAX ? GOAL_ERROR : ''
   const showError = submitted && error !== ''
 
-  // 백업·복원
-  const fileInput = useRef<HTMLInputElement>(null)
-  const [pending, setPending] = useState<PendingImport | null>(null)
-  const [backupError, setBackupError] = useState('')
+  // 백업 (가져오기는 D5에서 DB 기준으로 다시 연다)
   const [backupMessage, setBackupMessage] = useState('')
   const lastBackup = toLocalDate(data.settings.lastBackupAt)
-  const canSave = loadStatus === 'ok' && !saveFailed
+  const canSave = !saveFailed
 
-  function changeYear(nextYear: string, nextGoals = goals) {
+  function changeYear(nextYear: string) {
     setYear(nextYear)
-    const saved = nextGoals[nextYear]
+    const saved = goals[nextYear]
     setText(saved === undefined ? '' : String(saved))
     setSubmitted(false)
     setMessage('')
@@ -105,49 +99,7 @@ function SettingsPage() {
     const exportedAt = new Date().toISOString()
     downloadJson(backupFileName(), createBackup(data, exportedAt))
     updateSettings({ lastBackupAt: exportedAt })
-    setBackupError('')
     setBackupMessage('백업 파일을 내려받았어요. 안전한 곳에 보관해 주세요.')
-  }
-
-  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.target
-    const file = input.files?.[0]
-    // 같은 파일을 다시 골라도 알아챌 수 있게 비워 둔다
-    input.value = ''
-    if (!file) return
-    setBackupMessage('')
-
-    if (file.size > BACKUP_MAX_BYTES) {
-      setBackupError(BACKUP_FORMAT_ERROR)
-      return
-    }
-    let content: string
-    try {
-      content = await file.text()
-    } catch {
-      setBackupError('파일을 읽지 못했어요. 다시 골라 주세요. 기존 기록은 그대로예요.')
-      return
-    }
-    const result = parseBackup(content)
-    if (!result.ok) {
-      setBackupError(result.error)
-      return
-    }
-    setBackupError('')
-    setPending({ data: result.data, exportedAt: result.exportedAt })
-  }
-
-  function handleRestore() {
-    if (!pending) return
-    const saved = replaceData(pending.data)
-    // 목표 입력칸도 가져온 데이터로 다시 채운다
-    changeYear(year, pending.data.settings.yearlyGoals)
-    setPending(null)
-    setBackupMessage(
-      saved
-        ? `백업을 가져왔어요. 책 ${pending.data.books.length}권, 문장 ${pending.data.quotes.length}개예요.`
-        : '백업 내용을 화면에는 불러왔지만 브라우저에 저장하지 못했어요. 새로고침하면 사라질 수 있어요.',
-    )
   }
 
   return (
@@ -229,7 +181,7 @@ function SettingsPage() {
 
         {/* 저장이 막혔거나 실패했으면 "저장했어요"를 띄우지 않는다 (화면 위쪽에 실패 안내가 따로 뜬다) */}
         <p className={styles.message} role="status">
-          {canSave ? message : ''}
+          {canSave && message ? (saving ? '저장하는 중…' : message) : ''}
         </p>
       </section>
 
@@ -238,8 +190,8 @@ function SettingsPage() {
           백업·복원
         </h2>
         <p className={styles.lead}>
-          기록은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우면 사라지니, 가끔 파일로 내보내
-          두세요. 다른 기기로 옮길 때도 이 파일을 가져오면 돼요.
+          기록은 로그인한 계정에 저장돼서 다른 기기에서도 볼 수 있어요. 혹시 모를 때를 대비해
+          가끔 파일로 내보내 두세요.
         </p>
 
         <p className={styles.lastBackup}>
@@ -247,47 +199,26 @@ function SettingsPage() {
         </p>
 
         <div className={button.row}>
-          <button
-            type="button"
-            className={button.primary}
-            onClick={handleExport}
-            disabled={loadStatus !== 'ok'}
-          >
+          <button type="button" className={button.primary} onClick={handleExport}>
             내보내기
           </button>
           <button
             type="button"
             className={button.secondary}
-            onClick={() => fileInput.current?.click()}
+            disabled
+            aria-describedby="import-hint"
           >
             가져오기
           </button>
-          <input
-            ref={fileInput}
-            type="file"
-            accept=".json,application/json"
-            className={styles.fileInput}
-            onChange={handleFileChange}
-            tabIndex={-1}
-            aria-hidden="true"
-          />
         </div>
+        <p id="import-hint" className={`${styles.hint} ${styles.importHint}`}>
+          백업 파일 가져오기는 다음 업데이트에서 계정 저장 방식에 맞춰 다시 열려요.
+        </p>
 
-        {loadStatus !== 'ok' && (
-          <p className={styles.hint}>
-            저장된 기록을 읽지 못해서 지금은 내보낼 수 없어요. 가져오기로 백업을 복원할 수 있어요.
-          </p>
-        )}
-
-        {backupError && (
-          <p className={styles.error} role="alert">
-            {backupError}
-          </p>
-        )}
         <p className={styles.message} role="status">
           {/* 파일 내려받기는 저장 실패와 상관없이 됐으므로 안내는 늘 보여 준다 */}
           {backupMessage}
-          {backupMessage && saveFailed && ' 다만 브라우저에 저장하지 못해서, 새로고침하면 마지막 백업 날짜가 예전으로 돌아갈 수 있어요.'}
+          {backupMessage && saveFailed && ' 다만 마지막 백업 날짜는 계정에 저장하지 못했어요.'}
         </p>
       </section>
 
@@ -302,40 +233,22 @@ function SettingsPage() {
           type="button"
           className={button.secondary}
           onClick={handleSignOut}
-          disabled={signingOut}
+          disabled={signingOut || saving}
+          aria-describedby={saving ? 'signout-hint' : undefined}
         >
           {signingOut ? '로그아웃하는 중…' : '로그아웃'}
         </button>
+        {saving && (
+          <p id="signout-hint" className={`${styles.hint} ${styles.accountError}`}>
+            저장하는 중이에요. 저장이 끝나면 로그아웃할 수 있어요.
+          </p>
+        )}
         {signOutError && (
           <p className={`${styles.error} ${styles.accountError}`} role="alert">
             {signOutError}
           </p>
         )}
       </section>
-
-      <ConfirmDialog
-        open={pending !== null}
-        title="백업으로 바꿀까요?"
-        confirmLabel="복원하기"
-        onConfirm={handleRestore}
-        onCancel={() => setPending(null)}
-      >
-        {pending && (
-          <>
-            <p>
-              {/* 저장된 값이 깨져 있으면 화면에는 0권이지만, 실제로는 읽지 못한 원래 데이터가 지워진다 */}
-              {loadStatus === 'corrupt'
-                ? '읽지 못한 기존 저장 데이터를 지우고'
-                : `지금 기록(책 ${data.books.length}권, 문장 ${data.quotes.length}개)을 지우고`}
-              , 백업
-              파일의 기록(책 {pending.data.books.length}권, 문장 {pending.data.quotes.length}개
-              {toLocalDate(pending.exportedAt) ? `, ${toLocalDate(pending.exportedAt)} 백업` : ''})으로
-              바꿔요.
-            </p>
-            <p>바꾼 뒤에는 지금 기록을 되돌릴 수 없어요.</p>
-          </>
-        )}
-      </ConfirmDialog>
     </>
   )
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import BookCover from '../components/BookCover'
 import BookNotFound from '../components/BookNotFound'
@@ -36,6 +36,80 @@ const NOT_INCOMPLETE: Record<DateField, boolean> = { startedAt: false, finishedA
 
 /** 감상 최대 글자 수 (PRD US-04) */
 const REVIEW_MAX_LENGTH = 10_000
+
+/** 감상 입력이 이만큼(밀리초) 멈추면 저장한다 */
+const REVIEW_SAVE_DELAY_MS = 1000
+
+interface ReviewEditorProps {
+  /** 저장된 감상 */
+  saved: string
+  onSave: (review: string | undefined) => void
+}
+
+// 감상 칸: 글자마다 DB에 저장하지 않고, 입력이 1초 멈추거나 칸을 벗어날 때 한 번만 저장한다.
+// (책마다 key로 새로 만든다)
+function ReviewEditor({ saved, onSave }: ReviewEditorProps) {
+  // 아직 저장하지 않은 입력값. null이면 저장된 감상을 그대로 보여 준다
+  const [draft, setDraft] = useState<string | null>(null)
+  const unsaved = useRef<string | null>(null)
+  const timer = useRef<number | undefined>(undefined)
+  const save = useRef(onSave)
+  useEffect(() => {
+    save.current = onSave
+  }, [onSave])
+
+  /** 기다리던 입력을 지금 저장한다. 다 지우면 감상 없음(undefined)으로 저장 */
+  const flush = useRef(() => {
+    window.clearTimeout(timer.current)
+    if (unsaved.current === null) return
+    const text = unsaved.current
+    unsaved.current = null
+    save.current(text || undefined)
+  })
+
+  // 다른 화면으로 옮겨 가도 쓰던 감상은 저장한다
+  useEffect(() => {
+    const flushNow = flush.current
+    return () => flushNow()
+  }, [])
+
+  function handleChange(text: string) {
+    setDraft(text)
+    unsaved.current = text
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => {
+      flush.current()
+      // 저장한 뒤에는 저장된 값을 보여 준다 (저장에 실패하면 저장된 내용으로 돌아간다)
+      setDraft(null)
+    }, REVIEW_SAVE_DELAY_MS)
+  }
+
+  function handleBlur() {
+    flush.current()
+    setDraft(null)
+  }
+
+  const value = draft ?? saved
+
+  return (
+    <>
+      <textarea
+        id="review"
+        className={styles.review}
+        value={value}
+        onChange={(e) => handleChange(e.target.value)}
+        onBlur={handleBlur}
+        maxLength={REVIEW_MAX_LENGTH}
+        rows={8}
+        placeholder="이 책을 읽고 느낀 점을 자유롭게 적어 보세요. 쓰는 대로 바로 저장돼요."
+        aria-describedby="review-count"
+      />
+      <p id="review-count" className={styles.count}>
+        {value.length.toLocaleString()} / {REVIEW_MAX_LENGTH.toLocaleString()}자
+      </p>
+    </>
+  )
+}
 
 // 책 상세 화면: 책 정보 보기 + 상태·날짜·별점·감상 + 수정·삭제
 // 상태와 관계없이 별점·감상을 언제든 쓸 수 있다. 아래에 수집한 문장 영역(QuoteSection)이 이어진다
@@ -244,20 +318,11 @@ function BookDetailPage() {
         <h2 id="review-heading" className={styles.sectionTitle}>
           <label htmlFor="review">감상</label>
         </h2>
-        <textarea
-          id="review"
-          className={styles.review}
-          value={review}
-          // 입력하는 대로 바로 저장한다. 다 지우면 감상 없음(undefined)으로 저장
-          onChange={(e) => updateBook(bookId, { review: e.target.value || undefined })}
-          maxLength={REVIEW_MAX_LENGTH}
-          rows={8}
-          placeholder="이 책을 읽고 느낀 점을 자유롭게 적어 보세요. 쓰는 대로 바로 저장돼요."
-          aria-describedby="review-count"
+        <ReviewEditor
+          key={bookId}
+          saved={review}
+          onSave={(text) => updateBook(bookId, { review: text })}
         />
-        <p id="review-count" className={styles.count}>
-          {review.length.toLocaleString()} / {REVIEW_MAX_LENGTH.toLocaleString()}자
-        </p>
       </section>
 
       {/* key: 다른 책으로 옮겨 가면 열려 있던 문장 입력 칸을 닫고 새로 시작한다 */}

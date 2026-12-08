@@ -8,14 +8,16 @@
   padding-bottom: calc(56px + 16px + env(safe-area-inset-bottom));
 }
 
-/* 저장소 오류 안내 띠 */
-.alertLink {
-  /* 글자 크기는 그대로 두고, 손가락으로 누르는 영역만 44px 이상으로 넓힌다 (PRD US-13) */
-  display: inline-block;
-  padding: 12px 14px;
-  margin: -12px -14px;
-  color: inherit;
-  font-weight: 700;
+/* 기록을 불러오는 중 */
+.loading {
+  margin: 0;
+  padding: 8px 0;
+  color: var(--pencil);
+}
+
+/* 불러오기·저장 실패 안내 띠 */
+.alertText {
+  margin: 0 0 12px;
 }
 
 .alert {
